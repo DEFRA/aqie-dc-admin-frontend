@@ -86,10 +86,58 @@ describe('pagination-builder', () => {
       expect(result.end).toBe(95)
     })
 
-    it('handles total zero correctly', () => {
+    it('clamps page numbers exceeding totalPages to the last available page', () => {
       const result = buildPaginationConfig({
         paginationData: {
-          page: 1,
+          page: 99,
+          limit: 10,
+          total: 25,
+          totalPages: 3
+        },
+        buildPageUrl: mockBuildPageUrl
+      })
+
+      expect(result.currentPage).toBe(3)
+      expect(result.totalPages).toBe(3)
+      expect(result.start).toBe(21)
+      expect(result.end).toBe(25)
+      expect(result.previous).toEqual({
+        href: '/items?page=2',
+        text: 'Previous'
+      })
+      expect(result.next).toBeNull()
+      expect(result.items).toEqual([
+        { number: 1, href: '/items?page=1', current: false },
+        { number: 2, href: '/items?page=2', current: false },
+        { number: 3, href: '/items?page=3', current: true }
+      ])
+    })
+
+    it('clamps page numbers below 1 to page 1', () => {
+      const result = buildPaginationConfig({
+        paginationData: {
+          page: 0,
+          limit: 10,
+          total: 25,
+          totalPages: 3
+        },
+        buildPageUrl: mockBuildPageUrl
+      })
+
+      expect(result.currentPage).toBe(1)
+      expect(result.start).toBe(1)
+      expect(result.end).toBe(10)
+      expect(result.previous).toBeNull()
+      expect(result.next).toEqual({
+        href: '/items?page=2',
+        text: 'Next'
+      })
+    })
+
+    it('handles total zero correctly even when requested page is greater than 1', () => {
+      const result = buildPaginationConfig({
+        paginationData: {
+          page: 5,
           limit: 10,
           total: 0,
           totalPages: 0
@@ -97,9 +145,14 @@ describe('pagination-builder', () => {
         buildPageUrl: mockBuildPageUrl
       })
 
+      expect(result.currentPage).toBe(1)
+      expect(result.totalPages).toBe(1)
       expect(result.start).toBe(0)
       expect(result.end).toBe(0)
       expect(result.total).toBe(0)
+      expect(result.previous).toBeNull()
+      expect(result.next).toBeNull()
+      expect(result.hasPagination).toBe(false)
     })
 
     it('returns previous link only on page > 1', () => {
@@ -160,7 +213,7 @@ describe('pagination-builder', () => {
       })
     })
 
-    it('creates correct pagination items for all pages', () => {
+    it('creates correct pagination items for all pages when totalPages <= 5', () => {
       const result = buildPaginationConfig({
         paginationData: {
           page: 2,
@@ -181,7 +234,49 @@ describe('pagination-builder', () => {
       ])
     })
 
-    it('supports custom currentPage override', () => {
+    it('truncates with trailing ellipsis when totalPages > 5 and near start', () => {
+      const result = buildPaginationConfig({
+        paginationData: {
+          page: 1,
+          limit: 10,
+          total: 100,
+          totalPages: 10
+        },
+        buildPageUrl: mockBuildPageUrl
+      })
+
+      expect(result.items).toEqual([
+        { number: 1, href: '/items?page=1', current: true },
+        { number: 2, href: '/items?page=2', current: false },
+        { number: 3, href: '/items?page=3', current: false },
+        { number: 4, href: '/items?page=4', current: false },
+        { ellipsis: true },
+        { number: 10, href: '/items?page=10', current: false }
+      ])
+    })
+
+    it('truncates with leading ellipsis when totalPages > 5 and near end', () => {
+      const result = buildPaginationConfig({
+        paginationData: {
+          page: 9,
+          limit: 10,
+          total: 100,
+          totalPages: 10
+        },
+        buildPageUrl: mockBuildPageUrl
+      })
+
+      expect(result.items).toEqual([
+        { number: 1, href: '/items?page=1', current: false },
+        { ellipsis: true },
+        { number: 7, href: '/items?page=7', current: false },
+        { number: 8, href: '/items?page=8', current: false },
+        { number: 9, href: '/items?page=9', current: true },
+        { number: 10, href: '/items?page=10', current: false }
+      ])
+    })
+
+    it('supports custom currentPage override and clamps it within valid bounds', () => {
       const result = buildPaginationConfig({
         paginationData: {
           page: 1,
@@ -196,11 +291,30 @@ describe('pagination-builder', () => {
       expect(result.currentPage).toBe(5)
       expect(result.start).toBe(41)
       expect(result.end).toBe(50)
-      expect(result.items[4]).toEqual({
-        number: 5,
-        href: '/items?page=5',
-        current: true
+      expect(result.items).toEqual([
+        { number: 1, href: '/items?page=1', current: false },
+        { ellipsis: true },
+        { number: 4, href: '/items?page=4', current: false },
+        { number: 5, href: '/items?page=5', current: true },
+        { number: 6, href: '/items?page=6', current: false },
+        { ellipsis: true },
+        { number: 10, href: '/items?page=10', current: false }
+      ])
+
+      const clampedOverride = buildPaginationConfig({
+        paginationData: {
+          page: 1,
+          limit: 10,
+          total: 30,
+          totalPages: 3
+        },
+        currentPage: 15,
+        buildPageUrl: mockBuildPageUrl
       })
+
+      expect(clampedOverride.currentPage).toBe(3)
+      expect(clampedOverride.start).toBe(21)
+      expect(clampedOverride.end).toBe(30)
     })
 
     it('handles pagination with filters and keywords via buildPageUrl', () => {
