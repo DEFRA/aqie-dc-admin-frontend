@@ -143,7 +143,7 @@ describe('#handleApplianceTypeDecisionRequest', () => {
         error: {
           field: 'applianceType',
           message: 'Select an appliance type',
-          href: '#appliance-type'
+          href: '#applianceType-stove'
         }
       })
     )
@@ -170,7 +170,7 @@ describe('#handleApplianceTypeDecisionRequest', () => {
         error: {
           field: 'applianceType',
           message: 'Select an appliance type',
-          href: '#appliance-type'
+          href: '#applianceType-stove'
         }
       })
     )
@@ -226,5 +226,42 @@ describe('#handleApplianceTypeDecisionRequest', () => {
     expect(h.redirect).toHaveBeenCalledWith(
       '/review-appliance/APP-1/appliance-details'
     )
+  })
+})
+
+describe('#applianceType empty submit', () => {
+  let server
+
+  beforeAll(async () => {
+    const { createServer } = await import('../server.js')
+    server = await createServer()
+    await server.initialize()
+  })
+
+  afterAll(async () => {
+    await server.stop({ timeout: 0 })
+  })
+
+  test('shows the GOV.UK error summary and inline error when nothing is selected', async () => {
+    getApplianceForApplianceTypeMock.mockResolvedValue({
+      data: { id: 'abc123', modelName: 'Model X' }
+    })
+    getApplianceTypesMock.mockResolvedValue([{ value: 'Stove' }])
+
+    const { result, statusCode } = await server.inject({
+      method: 'POST',
+      url: '/review-appliance/abc123/appliance-type',
+      auth: {
+        strategy: 'session',
+        credentials: { isAuthenticated: true, user: { id: '3' } }
+      }
+    })
+
+    expect(statusCode).toBe(400)
+    expect(result).toContain('There is a problem')
+    expect(result).toContain('href="#applianceType-stove"')
+    expect(result).toContain('govuk-error-message')
+    expect(result).toContain('Select an appliance type')
+    expect(saveApplianceTypeMock).not.toHaveBeenCalled()
   })
 })
