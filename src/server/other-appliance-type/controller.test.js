@@ -110,4 +110,44 @@ describe('other-appliance-type module', () => {
       }
     ])
   })
+
+  describe('AC4 - no other appliance type selected', () => {
+    let server
+
+    beforeAll(async () => {
+      const { createServer } = await import('../server.js')
+      server = await createServer()
+      await server.initialize()
+    })
+
+    afterAll(async () => {
+      await server.stop({ timeout: 0 })
+    })
+
+    it('shows the GOV.UK error summary and inline error when nothing is submitted', async () => {
+      getApplianceForOtherType.mockResolvedValue({
+        data: { id: 'abc123', modelName: 'Model X' }
+      })
+      getSecondaryApplianceTypes.mockResolvedValue([
+        { value: 'Air heater', isPrimary: false }
+      ])
+
+      const { result, statusCode } = await server.inject({
+        method: 'POST',
+        url: '/review-appliance/abc123/other-appliance-type',
+        auth: {
+          strategy: 'session',
+          credentials: { isAuthenticated: true, user: { id: '3' } }
+        }
+      })
+
+      expect(statusCode).toBe(400)
+      expect(result).toContain('There is a problem')
+      expect(result).toContain('href="#otherApplianceType-air-heater"')
+      expect(result).toContain('govuk-error-message')
+      expect(result).toContain('Select an other appliance type')
+      expect(result).toContain('Error: Select other appliance type for Model X')
+      expect(saveOtherApplianceType).not.toHaveBeenCalled()
+    })
+  })
 })
