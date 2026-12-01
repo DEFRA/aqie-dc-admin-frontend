@@ -31,9 +31,10 @@ export const applianceType = {
           options: {
             validate: {
               params: paramsSchema,
+              // An empty submit (no radio selected) arrives as a null payload.
               payload: Joi.object({
-                applianceType: Joi.string().trim().required()
-              })
+                applianceType: Joi.string().trim().optional()
+              }).allow(null)
             }
           }
         }

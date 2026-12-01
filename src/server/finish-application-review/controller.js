@@ -7,6 +7,7 @@ import {
   getApplicationWithTechStatus
 } from './application-data.js'
 import { createLogger } from '../common/helpers/logging/logger.js'
+import { getApplicationReviewBasePath } from '../common/helpers/application-review-paths.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 
 const logger = createLogger()
@@ -26,7 +27,7 @@ async function handleFinishApplicationReviewRequest(request, h) {
     // If review not complete, redirect to incomplete application page
     if (!application.applicationReviewComplete) {
       return h.redirect(
-        `/review-appliance-application/${applicationId}/incomplete-application-review?type=${encodeURIComponent(application.type)}`
+        `${getApplicationReviewBasePath(application.type)}/${applicationId}/incomplete-application-review?type=${encodeURIComponent(application.type)}`
       )
     }
 
@@ -45,7 +46,8 @@ async function handleFinishApplicationReviewRequest(request, h) {
       },
       containsBoth,
       content: pageContent,
-      returnLink: pageContent.returnLink(applicationId)
+      returnLink: pageContent.returnLink(applicationId),
+      formAction: `${getApplicationReviewBasePath(application.type)}/${applicationId}/finish-application-review`
     })
   } catch (error) {
     logger.error(
@@ -79,11 +81,18 @@ async function handleFinishApplicationReviewSubmitRequest(request, h) {
     email: user?.email ?? 'unknown-reviewer@unknown.gov.uk'
   }
 
+  // The route prefix identifies the journey the user is in.
+  const basePath = request.path?.startsWith(
+    getApplicationReviewBasePath('fuel')
+  )
+    ? getApplicationReviewBasePath('fuel')
+    : getApplicationReviewBasePath('appliance')
+
   try {
     await completeApplication(applicationId, reviewedBy)
 
     return h.redirect(
-      `/review-appliance-application/${applicationId}/application-review-complete`
+      `${basePath}/${applicationId}/application-review-complete`
     )
   } catch (error) {
     if (error.status === statusCodes.conflict) {
@@ -91,7 +100,7 @@ async function handleFinishApplicationReviewSubmitRequest(request, h) {
         `[finish-application-review.POST] complete refused for ${applicationId}: review incomplete`
       )
       return h.redirect(
-        `/review-appliance-application/${applicationId}/incomplete-application-review`
+        `${basePath}/${applicationId}/incomplete-application-review`
       )
     }
 

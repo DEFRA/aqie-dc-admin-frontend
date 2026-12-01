@@ -63,7 +63,7 @@ describe('#Application review complete Controller', () => {
 
     const { result, statusCode } = await server.inject({
       method: 'GET',
-      url: '/review-appliance-application/app-1/application-review-complete'
+      url: '/review-fuel-application/app-1/application-review-complete'
     })
 
     expect(statusCode).toBe(statusCodes.ok)

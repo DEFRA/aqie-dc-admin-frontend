@@ -1,4 +1,5 @@
 import Joi from 'joi'
+import { applicationReviewBasePaths } from '../common/helpers/application-review-paths.js'
 import {
   finishApplicationReviewController,
   finishApplicationReviewSubmitController
@@ -24,24 +25,26 @@ export const finishApplicationReview = {
   plugin: {
     name: 'finishApplicationReview',
     register(server) {
-      server.route([
-        {
-          method: 'GET',
-          path: '/review-appliance-application/{applicationId}/finish-application-review',
-          options: {
-            validate: routeValidation
+      server.route(
+        applicationReviewBasePaths.flatMap((basePath) => [
+          {
+            method: 'GET',
+            path: `${basePath}/{applicationId}/finish-application-review`,
+            options: {
+              validate: routeValidation
+            },
+            ...finishApplicationReviewController
           },
-          ...finishApplicationReviewController
-        },
-        {
-          method: 'POST',
-          path: '/review-appliance-application/{applicationId}/finish-application-review',
-          options: {
-            validate: routeValidation
-          },
-          ...finishApplicationReviewSubmitController
-        }
-      ])
+          {
+            method: 'POST',
+            path: `${basePath}/{applicationId}/finish-application-review`,
+            options: {
+              validate: routeValidation
+            },
+            ...finishApplicationReviewSubmitController
+          }
+        ])
+      )
     }
   }
 }

@@ -1,4 +1,5 @@
 import Joi from 'joi'
+import { applicationReviewBasePaths } from '../common/helpers/application-review-paths.js'
 import { incompleteApplicationReviewController } from './controller.js'
 
 /**
@@ -10,10 +11,10 @@ export const incompleteApplicationReview = {
   plugin: {
     name: 'incompleteApplicationReview',
     register(server) {
-      server.route([
-        {
+      server.route(
+        applicationReviewBasePaths.map((basePath) => ({
           method: 'GET',
-          path: '/review-appliance-application/{applicationId}/incomplete-application-review',
+          path: `${basePath}/{applicationId}/incomplete-application-review`,
           options: {
             validate: {
               params: Joi.object({
@@ -30,8 +31,8 @@ export const incompleteApplicationReview = {
             }
           },
           ...incompleteApplicationReviewController
-        }
-      ])
+        }))
+      )
     }
   }
 }
