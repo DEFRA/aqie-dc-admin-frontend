@@ -1,14 +1,18 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   approvalsStatusController,
-  approvalsStatusDecisionController
+  approvalsStatusDecisionController,
+  fuelApprovalStatusController,
+  fuelApprovalStatusDecisionController
 } from './controller.js'
 import * as approvalStatusData from './approval-status-data.js'
 
 // Mock the data module
 vi.mock('./approval-status-data.js', () => ({
   getApplianceForApprovalStatus: vi.fn(),
-  updateCertificationStatus: vi.fn()
+  updateCertificationStatus: vi.fn(),
+  getFuelForApprovalStatus: vi.fn(),
+  updateFuelCertificationStatus: vi.fn()
 }))
 
 const systemDecidedBy = {
@@ -65,7 +69,7 @@ describe('Approval Status Controller', () => {
       expect(viewData.appliance).toEqual(mockAppliance)
       expect(viewData.currentStatus).toBe('certified')
       expect(viewData.question).toContain('uncertified')
-      expect(viewData.applianceRecordHref).toBe('/appliance-record/APP-001')
+      expect(viewData.recordHref).toBe('/appliance-record/APP-001')
     })
 
     it('should render approval status form for uncertified appliance', async () => {
@@ -456,6 +460,301 @@ describe('Approval Status Controller', () => {
       )
 
       const result = await approvalsStatusDecisionController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(mockH.view).toHaveBeenCalledWith('error/index', expect.any(Object))
+      expect(result.statusCode).toBe(500)
+    })
+  })
+
+  describe('fuelApprovalStatusController (GET)', () => {
+    beforeEach(() => {
+      mockRequest.params = {
+        fuelId: 'FUEL-001',
+        country: 'wales'
+      }
+    })
+
+    it('should render approval status form for certified fuel', async () => {
+      const mockFuel = {
+        id: 'FUEL-001',
+        name: 'Cosytherm Briquettes',
+        certifications: {
+          england: { status: 'awaiting_decision' },
+          scotland: { status: 'awaiting_decision' },
+          wales: { status: 'certified' },
+          northernIreland: { status: 'awaiting_decision' }
+        }
+      }
+
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+        data: mockFuel
+      })
+
+      await fuelApprovalStatusController.handler(mockRequest, mockH)
+
+      expect(mockH.view).toHaveBeenCalled()
+      const [template, viewData] = mockH.view.mock.calls[0]
+      expect(template).toBe('approval-status/index')
+      expect(viewData.fuel).toEqual(mockFuel)
+      expect(viewData.entityType).toBe('fuel')
+      expect(viewData.heading).toBe(
+        'Change approval status in Wales for Cosytherm Briquettes'
+      )
+      expect(viewData.disclaimer).toBe(
+        "You must only change the fuel's approval status if instructed to do so by an appropriate representative of the Welsh government."
+      )
+      expect(viewData.question).toBe(
+        'Do you want to change the approval status for this fuel to uncertified in Wales?'
+      )
+      expect(viewData.currentStatus).toBe('certified')
+      expect(viewData.recordHref).toBe('/fuel-record/FUEL-001')
+    })
+
+    it('should handle all four countries for fuels', async () => {
+      const mockFuel = {
+        id: 'FUEL-001',
+        name: 'Cosytherm Briquettes',
+        certifications: {
+          england: { status: 'certified' },
+          scotland: { status: 'uncertified' },
+          wales: { status: 'awaiting_decision' },
+          northernIreland: { status: 'awaiting_decision' }
+        }
+      }
+
+      const countries = ['england', 'scotland', 'wales', 'northern-ireland']
+      const expectedCountryNames = [
+        'England',
+        'Scotland',
+        'Wales',
+        'Northern Ireland'
+      ]
+      const expectedGovernments = [
+        'English government',
+        'Scottish government',
+        'Welsh government',
+        'Northern Ireland government'
+      ]
+
+      for (let i = 0; i < countries.length; i++) {
+        approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+          data: mockFuel
+        })
+
+        mockRequest.params.country = countries[i]
+
+        await fuelApprovalStatusController.handler(mockRequest, mockH)
+
+        const [, viewData] = mockH.view.mock.calls[i]
+        expect(viewData.heading).toContain(expectedCountryNames[i])
+        expect(viewData.disclaimer).toContain(expectedGovernments[i])
+      }
+    })
+
+    it('should handle fuel not found (null data)', async () => {
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce(null)
+
+      const result = await fuelApprovalStatusController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(mockH.view).toHaveBeenCalledWith('error/index', expect.any(Object))
+      expect(result.statusCode).toBe(404)
+    })
+
+    it('should handle fuel not found (404 error thrown)', async () => {
+      const notFoundError = new Error('Not found')
+      notFoundError.status = 404
+      approvalStatusData.getFuelForApprovalStatus.mockRejectedValueOnce(
+        notFoundError
+      )
+
+      const result = await fuelApprovalStatusController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(mockH.view).toHaveBeenCalledWith('error/index', expect.any(Object))
+      expect(result.statusCode).toBe(404)
+    })
+
+    it('should handle API errors', async () => {
+      approvalStatusData.getFuelForApprovalStatus.mockRejectedValueOnce(
+        new Error('API Error')
+      )
+
+      const result = await fuelApprovalStatusController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(mockH.view).toHaveBeenCalledWith('error/index', expect.any(Object))
+      expect(result.statusCode).toBe(500)
+    })
+  })
+
+  describe('fuelApprovalStatusDecisionController (POST)', () => {
+    beforeEach(() => {
+      mockRequest.params = {
+        fuelId: 'FUEL-001',
+        country: 'wales'
+      }
+    })
+
+    it('should send uncertified when decision is yes for certified fuel', async () => {
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+        data: {
+          id: 'FUEL-001',
+          name: 'Cosytherm Briquettes',
+          certifications: {
+            wales: { status: 'certified' }
+          }
+        }
+      })
+      approvalStatusData.updateFuelCertificationStatus.mockResolvedValueOnce({
+        success: true
+      })
+
+      mockRequest.payload.decision = 'yes'
+
+      const result = await fuelApprovalStatusDecisionController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(
+        approvalStatusData.updateFuelCertificationStatus
+      ).toHaveBeenCalledWith(
+        'FUEL-001',
+        'wales',
+        'uncertified',
+        systemDecidedBy
+      )
+      expect(result.redirect).toBe('/fuel-record/FUEL-001')
+    })
+
+    it('should update to certified when awaiting decision and certified selected', async () => {
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+        data: {
+          id: 'FUEL-001',
+          name: 'Cosytherm Briquettes',
+          certifications: {
+            wales: { status: 'awaiting_decision' }
+          }
+        }
+      })
+      approvalStatusData.updateFuelCertificationStatus.mockResolvedValueOnce({
+        success: true
+      })
+
+      mockRequest.payload.decision = 'certified'
+      mockRequest.auth = {
+        credentials: { user: { name: 'Ada', email: 'ada@example.com' } }
+      }
+
+      const result = await fuelApprovalStatusDecisionController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(
+        approvalStatusData.updateFuelCertificationStatus
+      ).toHaveBeenCalledWith('FUEL-001', 'wales', 'certified', {
+        name: 'Ada',
+        email: 'ada@example.com'
+      })
+      expect(result.redirect).toBe('/fuel-record/FUEL-001')
+    })
+
+    it('should show an error and not update when nothing is selected', async () => {
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+        data: {
+          id: 'FUEL-001',
+          name: 'Cosytherm Briquettes',
+          certifications: {
+            wales: { status: 'certified' }
+          }
+        }
+      })
+
+      mockRequest.payload = {}
+
+      const result = await fuelApprovalStatusDecisionController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(
+        approvalStatusData.updateFuelCertificationStatus
+      ).not.toHaveBeenCalled()
+      expect(result.statusCode).toBe(400)
+      expect(result.template).toBe('approval-status/index')
+      expect(result.data.error).toEqual({
+        message: 'Please select an option',
+        href: '#decision-0'
+      })
+      expect(result.data.entityType).toBe('fuel')
+    })
+
+    it('should not update and should redirect when decision is no', async () => {
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+        data: {
+          id: 'FUEL-001',
+          name: 'Cosytherm Briquettes',
+          certifications: {
+            wales: { status: 'certified' }
+          }
+        }
+      })
+
+      mockRequest.payload.decision = 'no'
+
+      const result = await fuelApprovalStatusDecisionController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(
+        approvalStatusData.updateFuelCertificationStatus
+      ).not.toHaveBeenCalled()
+      expect(result.redirect).toBe('/fuel-record/FUEL-001')
+    })
+
+    it('should handle fuel not found (404 error thrown)', async () => {
+      const notFoundError = new Error('Not found')
+      notFoundError.status = 404
+      approvalStatusData.getFuelForApprovalStatus.mockRejectedValueOnce(
+        notFoundError
+      )
+
+      const result = await fuelApprovalStatusDecisionController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(mockH.view).toHaveBeenCalledWith('error/index', expect.any(Object))
+      expect(result.statusCode).toBe(404)
+    })
+
+    it('should handle update errors', async () => {
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+        data: {
+          id: 'FUEL-001',
+          name: 'Cosytherm Briquettes',
+          certifications: {
+            wales: { status: 'certified' }
+          }
+        }
+      })
+      approvalStatusData.updateFuelCertificationStatus.mockRejectedValueOnce(
+        new Error('Update failed')
+      )
+
+      const result = await fuelApprovalStatusDecisionController.handler(
         mockRequest,
         mockH
       )

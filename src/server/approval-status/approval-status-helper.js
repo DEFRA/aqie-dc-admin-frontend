@@ -10,11 +10,26 @@ const countryDisplayNames = {
   'northern-ireland': 'Northern Ireland'
 }
 
+// Map country path segment to government adjective used in disclaimer copy
+const countryGovernmentNames = {
+  england: 'English',
+  scotland: 'Scottish',
+  wales: 'Welsh',
+  'northern-ireland': 'Northern Ireland'
+}
+
 const certificationFields = {
   england: 'englandCertification',
   scotland: 'scotlandCertification',
   wales: 'walesCertification',
   'northern-ireland': 'nIrelandCertification'
+}
+
+const fuelCertificationKeys = {
+  england: 'england',
+  scotland: 'scotland',
+  wales: 'wales',
+  'northern-ireland': 'northernIreland'
 }
 
 const statusContentKeys = {
@@ -36,10 +51,15 @@ function mapStatusForDisplay(schemaStatus) {
 }
 
 /**
- * Current certification status for a country; no record means awaiting a decision
+ * Current certification status for a country; no record means awaiting a decision.
  */
-export function getCurrentStatus(appliance, country) {
-  return appliance[certificationFields[country]]?.status || 'awaiting_decision'
+export function getCurrentStatus(record, country, entityType) {
+  if (entityType === 'fuel') {
+    const fuelKey = fuelCertificationKeys[country]
+    return record.certifications?.[fuelKey]?.status || 'awaiting_decision'
+  }
+
+  return record[certificationFields[country]]?.status || 'awaiting_decision'
 }
 
 /**
@@ -67,16 +87,16 @@ function getRadioOptions(currentStatus, selectedValue = null) {
 /**
  * Get the question text based on current status
  */
-function getQuestion(currentStatus, country) {
+function getQuestion(currentStatus, country, entityType) {
   const displayStatus = mapStatusForDisplay(currentStatus)
   const countryDisplay = countryDisplayNames[country]
 
   if (displayStatus === 'certified') {
-    return content.questionCertified(countryDisplay)
+    return content.questionCertified(countryDisplay, entityType)
   } else if (displayStatus === 'uncertified') {
-    return content.questionUncertified(countryDisplay)
+    return content.questionUncertified(countryDisplay, entityType)
   } else if (displayStatus === 'awaiting_decision') {
-    return content.questionAwaitingDecision(countryDisplay)
+    return content.questionAwaitingDecision(countryDisplay, entityType)
   }
 
   return ''
@@ -107,19 +127,26 @@ export function deriveNewStatus(currentStatus, selectedValue) {
  * With `showError` it carries the "nothing selected" validation error.
  */
 export function buildFormView(
-  appliance,
-  applianceId,
+  record,
+  recordId,
   country,
-  showError = false
+  showError,
+  entityType
 ) {
-  const currentStatus = getCurrentStatus(appliance, country)
+  const currentStatus = getCurrentStatus(record, country, entityType)
   const displayStatus = mapStatusForDisplay(currentStatus)
   const countryDisplay = countryDisplayNames[country]
+  const governmentName = countryGovernmentNames[country]
+  const recordName = entityType === 'fuel' ? record.name : record.modelName
+  const recordHref =
+    entityType === 'fuel'
+      ? `/fuel-record/${encodeURIComponent(recordId)}`
+      : `/appliance-record/${encodeURIComponent(recordId)}`
 
   const heading =
     displayStatus === 'awaiting_decision'
-      ? content.setHeading(appliance.modelName, countryDisplay)
-      : content.changeHeading(appliance.modelName, countryDisplay)
+      ? content.setHeading(recordName, countryDisplay)
+      : content.changeHeading(recordName, countryDisplay)
 
   // The summary link must target the first radio, whose id differs by variant.
   const firstRadioHref =
@@ -131,15 +158,17 @@ export function buildFormView(
     pageTitle: showError ? `Error: ${heading}` : heading,
     heading,
     content,
-    appliance,
+    entityType,
+    appliance: entityType === 'appliance' ? record : undefined,
+    fuel: entityType === 'fuel' ? record : undefined,
     country,
     countryDisplay,
     currentStatus: displayStatus,
     statusLabel: content[statusContentKeys[displayStatus]],
-    disclaimer: content.disclaimerText(countryDisplay),
-    question: getQuestion(currentStatus, country),
+    disclaimer: content.disclaimerText(governmentName, entityType),
+    question: getQuestion(currentStatus, country, entityType),
     radioOptions: getRadioOptions(currentStatus),
-    applianceRecordHref: `/appliance-record/${encodeURIComponent(applianceId)}`,
+    recordHref,
     error: showError
       ? { message: content.errorSelectOption, href: firstRadioHref }
       : null

@@ -2,31 +2,31 @@ export const approvalStatusContent = {
   en: {
     pages: {
       approvalStatus: {
-        changeHeading: (modelName, country) =>
-          `Change approval status in ${country} for ${modelName}`,
-        setHeading: (modelName, country) =>
-          `Set approval status in ${country} for ${modelName}`,
+        changeHeading: (name, country) =>
+          `Change approval status in ${country} for ${name}`,
+        setHeading: (name, country) =>
+          `Set approval status in ${country} for ${name}`,
         currentStatusLabel: 'Current status:',
         statusCertified: 'Certified',
         statusUncertified: 'Uncertified',
         statusAwaitingDecision: 'Awaiting decision',
         // Disclaimer shown for all statuses
-        disclaimerText: (country) =>
-          `You must only change the appliance's approval status if instructed to do so by an appropriate representative of the ${country} government.`,
+        disclaimerText: (governmentName, entityType) =>
+          `You must only change the ${entityType}'s approval status if instructed to do so by an appropriate representative of the ${governmentName} government.`,
         // Dynamic questions based on current status
-        questionCertified: (country) =>
-          `Do you want to change the approval status for this appliance to uncertified in ${country}?`,
-        questionUncertified: (country) =>
-          `Do you want to change the approval status for this appliance to certified in ${country}?`,
-        questionAwaitingDecision: (country) =>
-          `What is the appliance's new approval status in ${country}?`,
+        questionCertified: (country, entityType) =>
+          `Do you want to change the approval status for this ${entityType} to uncertified in ${country}?`,
+        questionUncertified: (country, entityType) =>
+          `Do you want to change the approval status for this ${entityType} to certified in ${country}?`,
+        questionAwaitingDecision: (country, entityType) =>
+          `What is the ${entityType}'s new approval status in ${country}?`,
         // Radio options
         optionYes: 'Yes',
         optionNo: 'No',
         optionCertified: 'Certified',
         optionUncertified: 'Uncertified',
-        optionCertifiedHint: '{country} has approved the appliance',
-        optionUncertifiedHint: '{country} has rejected the appliance',
+        optionCertifiedHint: '{country} has approved the {entityType}',
+        optionUncertifiedHint: '{country} has rejected the {entityType}',
         // Buttons
         buttonConfirm: 'Confirm',
         buttonSubmit: 'Change status',
@@ -41,9 +41,11 @@ export const approvalStatusContent = {
           'There was a problem updating the certification status',
         errorLoadingAppliance:
           'There was a problem loading the appliance details',
-        // Appliance details
+        errorLoadingFuel: 'There was a problem loading the fuel details',
+        // Record details
         modelNameLabel: 'Model name:',
-        applianceRecordsLink: 'Back to appliance record'
+        applianceRecordsLink: 'Back to appliance record',
+        fuelRecordsLink: 'Back to fuel record'
       }
     }
   }
