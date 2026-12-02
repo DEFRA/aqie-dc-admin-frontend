@@ -10,12 +10,12 @@ const countryDisplayNames = {
   'northern-ireland': 'Northern Ireland'
 }
 
-// Map country path segment to government adjective used in disclaimer copy
-const countryGovernmentNames = {
-  england: 'English',
-  scotland: 'Scottish',
-  wales: 'Welsh',
-  'northern-ireland': 'Northern Ireland'
+// Map country path segment to government phrase used in disclaimer copy
+const countryGovernmentPhrases = {
+  england: 'English government',
+  scotland: 'Scottish government',
+  wales: 'Welsh government',
+  'northern-ireland': 'government of Northern Ireland'
 }
 
 const certificationFields = {
@@ -23,13 +23,6 @@ const certificationFields = {
   scotland: 'scotlandCertification',
   wales: 'walesCertification',
   'northern-ireland': 'nIrelandCertification'
-}
-
-const fuelCertificationKeys = {
-  england: 'england',
-  scotland: 'scotland',
-  wales: 'wales',
-  'northern-ireland': 'northernIreland'
 }
 
 const statusContentKeys = {
@@ -53,12 +46,7 @@ function mapStatusForDisplay(schemaStatus) {
 /**
  * Current certification status for a country; no record means awaiting a decision.
  */
-export function getCurrentStatus(record, country, entityType) {
-  if (entityType === 'fuel') {
-    const fuelKey = fuelCertificationKeys[country]
-    return record.certifications?.[fuelKey]?.status || 'awaiting_decision'
-  }
-
+export function getCurrentStatus(record, country) {
   return record[certificationFields[country]]?.status || 'awaiting_decision'
 }
 
@@ -133,10 +121,10 @@ export function buildFormView(
   showError,
   entityType
 ) {
-  const currentStatus = getCurrentStatus(record, country, entityType)
+  const currentStatus = getCurrentStatus(record, country)
   const displayStatus = mapStatusForDisplay(currentStatus)
   const countryDisplay = countryDisplayNames[country]
-  const governmentName = countryGovernmentNames[country]
+  const governmentPhrase = countryGovernmentPhrases[country]
   const recordName = entityType === 'fuel' ? record.name : record.modelName
   const recordHref =
     entityType === 'fuel'
@@ -165,7 +153,7 @@ export function buildFormView(
     countryDisplay,
     currentStatus: displayStatus,
     statusLabel: content[statusContentKeys[displayStatus]],
-    disclaimer: content.disclaimerText(governmentName, entityType),
+    disclaimer: content.disclaimerText(governmentPhrase, entityType),
     question: getQuestion(currentStatus, country, entityType),
     radioOptions: getRadioOptions(currentStatus),
     recordHref,

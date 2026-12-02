@@ -11,8 +11,8 @@ export const approvalStatusContent = {
         statusUncertified: 'Uncertified',
         statusAwaitingDecision: 'Awaiting decision',
         // Disclaimer shown for all statuses
-        disclaimerText: (governmentName, entityType) =>
-          `You must only change the ${entityType}'s approval status if instructed to do so by an appropriate representative of the ${governmentName} government.`,
+        disclaimerText: (governmentPhrase, entityType) =>
+          `You must only change the ${entityType}'s approval status if instructed to do so by an appropriate representative of the ${governmentPhrase}.`,
         // Dynamic questions based on current status
         questionCertified: (country, entityType) =>
           `Do you want to change the approval status for this ${entityType} to uncertified in ${country}?`,
@@ -41,11 +41,7 @@ export const approvalStatusContent = {
           'There was a problem updating the certification status',
         errorLoadingAppliance:
           'There was a problem loading the appliance details',
-        errorLoadingFuel: 'There was a problem loading the fuel details',
-        // Record details
-        modelNameLabel: 'Model name:',
-        applianceRecordsLink: 'Back to appliance record',
-        fuelRecordsLink: 'Back to fuel record'
+        errorLoadingFuel: 'There was a problem loading the fuel details'
       }
     }
   }

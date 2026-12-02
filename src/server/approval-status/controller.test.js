@@ -481,12 +481,10 @@ describe('Approval Status Controller', () => {
       const mockFuel = {
         id: 'FUEL-001',
         name: 'Cosytherm Briquettes',
-        certifications: {
-          england: { status: 'awaiting_decision' },
-          scotland: { status: 'awaiting_decision' },
-          wales: { status: 'certified' },
-          northernIreland: { status: 'awaiting_decision' }
-        }
+        englandCertification: { status: 'awaiting_decision' },
+        scotlandCertification: { status: 'awaiting_decision' },
+        walesCertification: { status: 'certified' },
+        nIrelandCertification: { status: 'awaiting_decision' }
       }
 
       approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
@@ -517,12 +515,10 @@ describe('Approval Status Controller', () => {
       const mockFuel = {
         id: 'FUEL-001',
         name: 'Cosytherm Briquettes',
-        certifications: {
-          england: { status: 'certified' },
-          scotland: { status: 'uncertified' },
-          wales: { status: 'awaiting_decision' },
-          northernIreland: { status: 'awaiting_decision' }
-        }
+        englandCertification: { status: 'certified' },
+        scotlandCertification: { status: 'uncertified' },
+        walesCertification: { status: 'awaiting_decision' },
+        nIrelandCertification: { status: 'awaiting_decision' }
       }
 
       const countries = ['england', 'scotland', 'wales', 'northern-ireland']
@@ -536,7 +532,7 @@ describe('Approval Status Controller', () => {
         'English government',
         'Scottish government',
         'Welsh government',
-        'Northern Ireland government'
+        'government of Northern Ireland'
       ]
 
       for (let i = 0; i < countries.length; i++) {
@@ -610,9 +606,7 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'FUEL-001',
           name: 'Cosytherm Briquettes',
-          certifications: {
-            wales: { status: 'certified' }
-          }
+          walesCertification: { status: 'certified' }
         }
       })
       approvalStatusData.updateFuelCertificationStatus.mockResolvedValueOnce({
@@ -642,9 +636,7 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'FUEL-001',
           name: 'Cosytherm Briquettes',
-          certifications: {
-            wales: { status: 'awaiting_decision' }
-          }
+          walesCertification: { status: 'awaiting_decision' }
         }
       })
       approvalStatusData.updateFuelCertificationStatus.mockResolvedValueOnce({
@@ -675,9 +667,7 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'FUEL-001',
           name: 'Cosytherm Briquettes',
-          certifications: {
-            wales: { status: 'certified' }
-          }
+          walesCertification: { status: 'certified' }
         }
       })
 
@@ -705,9 +695,7 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'FUEL-001',
           name: 'Cosytherm Briquettes',
-          certifications: {
-            wales: { status: 'certified' }
-          }
+          walesCertification: { status: 'certified' }
         }
       })
 
@@ -745,9 +733,7 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'FUEL-001',
           name: 'Cosytherm Briquettes',
-          certifications: {
-            wales: { status: 'certified' }
-          }
+          walesCertification: { status: 'certified' }
         }
       })
       approvalStatusData.updateFuelCertificationStatus.mockRejectedValueOnce(
