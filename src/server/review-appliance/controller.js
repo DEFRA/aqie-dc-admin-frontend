@@ -84,7 +84,7 @@ async function handleApplianceDecisionRequest(request, h) {
         `[reviewAppliance] accept refused for ${applianceId}: checks outstanding`
       )
 
-      return h.redirect(incompleteReviewPath(applicationId, applianceId))
+      return h.redirect(incompleteReviewPath(applianceId))
     }
 
     logger.error(

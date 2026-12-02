@@ -49,10 +49,10 @@ export const reviewAppliance = {
         },
         {
           method: 'GET',
-          path: `${basePath}/incomplete-review`,
+          path: '/review-appliance/{applianceId}/incomplete-review',
           ...incompleteReviewController,
           options: {
-            validate: { params: nestedParamsSchema }
+            validate: { params: applianceIdSchema }
           }
         },
         {

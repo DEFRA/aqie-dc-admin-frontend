@@ -191,7 +191,7 @@ describe('#handleApplianceDecisionRequest', () => {
     )
 
     expect(h.redirect).toHaveBeenCalledWith(
-      '/review-appliance-application/1084/review-appliance/APP-1/incomplete-review'
+      '/review-appliance/APP-1/incomplete-review'
     )
     expect(h.view).not.toHaveBeenCalled()
   })
