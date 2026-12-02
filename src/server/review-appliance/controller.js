@@ -57,7 +57,7 @@ async function handleApplianceReviewRequest(request, h) {
 }
 
 async function handleApplianceDecisionRequest(request, h) {
-  const { applicationId, applianceId } = request.params
+  const { applianceId } = request.params
   const status = decisionStatus[request.payload.decision]
   const user = request.auth?.credentials?.user
 
