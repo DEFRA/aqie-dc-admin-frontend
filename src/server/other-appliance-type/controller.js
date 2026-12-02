@@ -99,7 +99,7 @@ async function handleOtherApplianceTypeRequest(request, h) {
 async function handleOtherApplianceTypeDecisionRequest(request, h) {
   const { applianceId } = request.params
   const detailsHref = `/review-appliance/${encodeURIComponent(applianceId)}/appliance-details`
-  const { otherApplianceType } = request.payload
+  const { otherApplianceType } = request.payload ?? {}
 
   try {
     const [applianceResponse, secondaryTypesResponse] = await Promise.all([
@@ -129,7 +129,7 @@ async function handleOtherApplianceTypeDecisionRequest(request, h) {
         {
           field: 'otherApplianceType',
           message: content.errors.otherApplianceTypeRequired,
-          href: '#other-appliance-type'
+          href: `#${otherApplianceTypeItems[0]?.id ?? 'otherApplianceType'}`
         },
         otherApplianceTypeItems
       ).code(statusCodes.badRequest)

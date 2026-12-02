@@ -26,6 +26,7 @@ import { otherApplianceType } from './other-appliance-type/index.js'
 import { variantAppliance } from './variant-appliance/index.js'
 import { approvalStatus } from './approval-status/index.js'
 import { applianceRecord } from './appliance-record/index.js'
+import { fuelRecord } from './fuel-record/index.js'
 import { changeDisplayStatus } from './change-display-status/index.js'
 import { serveStaticFiles } from './common/helpers/serve-static-files.js'
 import { azureAuth } from './plugins/azure-auth.js'
@@ -48,6 +49,7 @@ import { fuelComposition } from './fuel-composition/index.js'
 import { sulphurContent } from './sulphur-content/index.js'
 import { manufacturingProcess } from './manufacturing-process/index.js'
 import { qualityControl } from './quality-control/index.js'
+import { fuelRecords } from './fuel-records/index.js'
 
 export const router = {
   plugin: {
@@ -86,6 +88,7 @@ export const router = {
         technicalDrawings,
         additionalConditions,
         applianceRecord,
+        fuelRecord,
         changeDisplayStatus,
         instructionManual,
         testReports,
@@ -105,7 +108,8 @@ export const router = {
         fuelComposition,
         sulphurContent,
         manufacturingProcess,
-        qualityControl
+        qualityControl,
+        fuelRecords
       ])
 
       // Static assets

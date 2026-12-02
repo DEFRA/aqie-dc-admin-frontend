@@ -201,10 +201,13 @@ describe('#Complete application appliances Controller', () => {
 
     const { result, statusCode } = await server.inject({
       method: 'GET',
-      url: '/review-appliance-application/app-1/finish-application-review'
+      url: '/review-fuel-application/app-1/finish-application-review'
     })
 
     expect(statusCode).toBe(statusCodes.ok)
+    expect(result).toContain(
+      'action="/review-fuel-application/app-1/finish-application-review"'
+    )
     expect(result).toContain(fuelContent.suitableIntro)
     expect(result).toContain(fuelContent.approvalIntro)
     expect(result).toContain('Kings Starterlog')
@@ -436,5 +439,24 @@ describe('#handleFinishApplicationReviewSubmitRequest (unit)', () => {
       message: finishApplicationReviewContent.en.errors.generic
     })
     expect(h.code).toHaveBeenCalledWith(statusCodes.internalServerError)
+  })
+})
+
+describe('fuel journey submit redirect', () => {
+  test('redirects to the fuel review complete page', async () => {
+    completeApplicationMock.mockResolvedValue({ success: true })
+    const h = { redirect: vi.fn() }
+
+    await handleFinishApplicationReviewSubmitRequest(
+      {
+        params: { applicationId: 'app-1' },
+        path: '/review-fuel-application/app-1/finish-application-review'
+      },
+      h
+    )
+
+    expect(h.redirect).toHaveBeenCalledWith(
+      '/review-fuel-application/app-1/application-review-complete'
+    )
   })
 })

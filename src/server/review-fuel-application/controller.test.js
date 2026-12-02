@@ -170,7 +170,7 @@ describe('#handleReviewFuelApplicationRequest', () => {
       actionHref: '/review-fuel/FUEL-123'
     })
     expect(viewModel.continueReviewHref).toBe(
-      '/review-appliance-application/7756-0001/finish-application-review'
+      '/review-fuel-application/7756-0001/finish-application-review'
     )
   })
 
