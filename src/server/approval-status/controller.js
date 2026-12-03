@@ -20,12 +20,13 @@ const getDecidedBy = (request, recordId) => {
   const user = request.auth?.credentials?.user
   if (!user?.name || !user?.email) {
     logger.warn(
-      `Missing decider name/email in auth credentials for ${recordId}, falling back to unknown reviewer`
+      `Missing decider name/email in auth credentials for ${recordId}, rejecting request`
     )
+    return null
   }
   return {
-    name: user?.name ?? 'Unknown reviewer',
-    email: user?.email ?? 'unknown-reviewer@unknown.gov.uk'
+    name: user.name,
+    email: user.email
   }
 }
 
@@ -57,6 +58,23 @@ export const approvalsStatusController = {
         buildFormView(response.data, applianceId, country, false, 'appliance')
       )
     } catch (error) {
+      if (
+        error.status === statusCodes.badRequest ||
+        error.status === statusCodes.conflict
+      ) {
+        logger.warn(
+          `Backend returned ${error.status} loading approval status page for ${applianceId}`
+        )
+        // TODO: replace with specific error page once screens are designed
+        return h
+          .view('error/index', {
+            pageTitle: content.errorTitle,
+            heading: content.errorTitle,
+            message: content.errorLoadingAppliance
+          })
+          .code(error.status)
+      }
+
       logger.error(
         `Error loading approval status page for ${applianceId}:`,
         error
@@ -133,6 +151,16 @@ export const approvalsStatusDecisionController = {
 
       const decidedBy = getDecidedBy(request, applianceId)
 
+      if (!decidedBy) {
+        return h
+          .view('error/index', {
+            pageTitle: content.errorTitle,
+            heading: content.errorTitle,
+            message: content.errorUpdatingStatus
+          })
+          .code(statusCodes.internalServerError)
+      }
+
       await updateCertificationStatus(
         applianceId,
         country,
@@ -146,6 +174,23 @@ export const approvalsStatusDecisionController = {
 
       return h.redirect(`/appliance-record/${encodeURIComponent(applianceId)}`)
     } catch (error) {
+      if (
+        error.status === statusCodes.badRequest ||
+        error.status === statusCodes.conflict
+      ) {
+        logger.warn(
+          `Backend returned ${error.status} updating certification status for ${applianceId}`
+        )
+        // TODO: replace with specific error page once screens are designed
+        return h
+          .view('error/index', {
+            pageTitle: content.errorTitle,
+            heading: content.errorTitle,
+            message: content.errorUpdatingStatus
+          })
+          .code(error.status)
+      }
+
       logger.error(
         `Error updating certification status for ${applianceId}:`,
         error
@@ -196,6 +241,23 @@ export const fuelApprovalStatusController = {
             message: content.errorLoadingFuel
           })
           .code(statusCodes.notFound)
+      }
+
+      if (
+        error.status === statusCodes.badRequest ||
+        error.status === statusCodes.conflict
+      ) {
+        logger.warn(
+          `Backend returned ${error.status} loading approval status page for ${fuelId}`
+        )
+        // TODO: replace with specific error page once screens are designed
+        return h
+          .view('error/index', {
+            pageTitle: content.errorTitle,
+            heading: content.errorTitle,
+            message: content.errorLoadingFuel
+          })
+          .code(error.status)
       }
 
       logger.error(`Error loading approval status page for ${fuelId}:`, error)
@@ -267,6 +329,16 @@ export const fuelApprovalStatusDecisionController = {
 
       const decidedBy = getDecidedBy(request, fuelId)
 
+      if (!decidedBy) {
+        return h
+          .view('error/index', {
+            pageTitle: content.errorTitle,
+            heading: content.errorTitle,
+            message: content.errorUpdatingStatus
+          })
+          .code(statusCodes.internalServerError)
+      }
+
       await updateFuelCertificationStatus(fuelId, country, newStatus, decidedBy)
 
       logger.info(
@@ -284,6 +356,23 @@ export const fuelApprovalStatusDecisionController = {
             message: content.errorLoadingFuel
           })
           .code(statusCodes.notFound)
+      }
+
+      if (
+        error.status === statusCodes.badRequest ||
+        error.status === statusCodes.conflict
+      ) {
+        logger.warn(
+          `Backend returned ${error.status} updating fuel certification status for ${fuelId}`
+        )
+        // TODO: replace with specific error page once screens are designed
+        return h
+          .view('error/index', {
+            pageTitle: content.errorTitle,
+            heading: content.errorTitle,
+            message: content.errorUpdatingStatus
+          })
+          .code(error.status)
       }
 
       logger.error(

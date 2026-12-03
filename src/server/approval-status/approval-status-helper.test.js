@@ -53,13 +53,19 @@ describe('approval-status-helper', () => {
       expect(deriveNewStatus('uncertified', 'no')).toBe('uncertified')
     })
 
-    it('returns selected status directly when awaiting decision', () => {
+    it('returns selected status when awaiting decision and value is valid', () => {
       expect(deriveNewStatus('awaiting_decision', 'certified')).toBe(
         'certified'
       )
       expect(deriveNewStatus('awaiting_decision', 'uncertified')).toBe(
         'uncertified'
       )
+    })
+
+    it('returns null when awaiting decision and value is not a valid certification status', () => {
+      expect(deriveNewStatus('awaiting_decision', 'yes')).toBeNull()
+      expect(deriveNewStatus('awaiting_decision', 'no')).toBeNull()
+      expect(deriveNewStatus('awaiting_decision', '')).toBeNull()
     })
   })
 

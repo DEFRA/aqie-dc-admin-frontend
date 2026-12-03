@@ -15,10 +15,7 @@ vi.mock('./approval-status-data.js', () => ({
   updateFuelCertificationStatus: vi.fn()
 }))
 
-const systemDecidedBy = {
-  name: 'Unknown reviewer',
-  email: 'unknown-reviewer@unknown.gov.uk'
-}
+const defaultUser = { name: 'Test User', email: 'test@example.com' }
 
 describe('Approval Status Controller', () => {
   let mockRequest
@@ -41,6 +38,9 @@ describe('Approval Status Controller', () => {
       },
       payload: {
         decision: 'yes'
+      },
+      auth: {
+        credentials: { user: defaultUser }
       }
     }
   })
@@ -189,6 +189,28 @@ describe('Approval Status Controller', () => {
       expect(result.statusCode).toBe(500)
     })
 
+    it.each([400, 409])(
+      'should return %i when backend returns %i loading appliance',
+      async (statusCode) => {
+        const backendError = new Error('Backend error')
+        backendError.status = statusCode
+        approvalStatusData.getApplianceForApprovalStatus.mockRejectedValueOnce(
+          backendError
+        )
+
+        const result = await approvalsStatusController.handler(
+          mockRequest,
+          mockH
+        )
+
+        expect(mockH.view).toHaveBeenCalledWith(
+          'error/index',
+          expect.any(Object)
+        )
+        expect(result.statusCode).toBe(statusCode)
+      }
+    )
+
     it('should set correct radio options for certified status', async () => {
       approvalStatusData.getApplianceForApprovalStatus.mockResolvedValueOnce({
         data: {
@@ -235,7 +257,7 @@ describe('Approval Status Controller', () => {
         'APP-001',
         'england',
         'uncertified',
-        systemDecidedBy
+        defaultUser
       )
       expect(result.redirect).toContain('/appliance-record/APP-001')
     })
@@ -262,7 +284,7 @@ describe('Approval Status Controller', () => {
         'APP-001',
         'england',
         'certified',
-        systemDecidedBy
+        defaultUser
       )
     })
 
@@ -314,7 +336,7 @@ describe('Approval Status Controller', () => {
         'APP-001',
         'england',
         'certified',
-        systemDecidedBy
+        defaultUser
       )
     })
 
@@ -339,7 +361,7 @@ describe('Approval Status Controller', () => {
         'APP-001',
         'england',
         'uncertified',
-        systemDecidedBy
+        defaultUser
       )
     })
 
@@ -478,6 +500,30 @@ describe('Approval Status Controller', () => {
       expect(result.statusCode).toBe(404)
     })
 
+    it('should reject the request when auth credentials are missing', async () => {
+      approvalStatusData.getApplianceForApprovalStatus.mockResolvedValueOnce({
+        data: {
+          id: 'APP-001',
+          certifications: {
+            england: { status: 'certified' }
+          }
+        }
+      })
+
+      mockRequest.auth = undefined
+
+      const result = await approvalsStatusDecisionController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(
+        approvalStatusData.updateCertificationStatus
+      ).not.toHaveBeenCalled()
+      expect(mockH.view).toHaveBeenCalledWith('error/index', expect.any(Object))
+      expect(result.statusCode).toBe(500)
+    })
+
     it('should handle update errors', async () => {
       approvalStatusData.getApplianceForApprovalStatus.mockResolvedValueOnce({
         data: {
@@ -499,6 +545,34 @@ describe('Approval Status Controller', () => {
       expect(mockH.view).toHaveBeenCalledWith('error/index', expect.any(Object))
       expect(result.statusCode).toBe(500)
     })
+
+    it.each([400, 409])(
+      'should return %i when backend returns %i updating appliance status',
+      async (statusCode) => {
+        approvalStatusData.getApplianceForApprovalStatus.mockResolvedValueOnce({
+          data: {
+            id: 'APP-001',
+            certifications: { england: { status: 'certified' } }
+          }
+        })
+        const backendError = new Error('Backend error')
+        backendError.status = statusCode
+        approvalStatusData.updateCertificationStatus.mockRejectedValueOnce(
+          backendError
+        )
+
+        const result = await approvalsStatusDecisionController.handler(
+          mockRequest,
+          mockH
+        )
+
+        expect(mockH.view).toHaveBeenCalledWith(
+          'error/index',
+          expect.any(Object)
+        )
+        expect(result.statusCode).toBe(statusCode)
+      }
+    )
   })
 
   describe('fuelApprovalStatusController (GET)', () => {
@@ -685,6 +759,28 @@ describe('Approval Status Controller', () => {
       expect(mockH.view).toHaveBeenCalledWith('error/index', expect.any(Object))
       expect(result.statusCode).toBe(500)
     })
+
+    it.each([400, 409])(
+      'should return %i when backend returns %i loading fuel',
+      async (statusCode) => {
+        const backendError = new Error('Backend error')
+        backendError.status = statusCode
+        approvalStatusData.getFuelForApprovalStatus.mockRejectedValueOnce(
+          backendError
+        )
+
+        const result = await fuelApprovalStatusController.handler(
+          mockRequest,
+          mockH
+        )
+
+        expect(mockH.view).toHaveBeenCalledWith(
+          'error/index',
+          expect.any(Object)
+        )
+        expect(result.statusCode).toBe(statusCode)
+      }
+    )
   })
 
   describe('fuelApprovalStatusDecisionController (POST)', () => {
@@ -718,12 +814,7 @@ describe('Approval Status Controller', () => {
 
       expect(
         approvalStatusData.updateFuelCertificationStatus
-      ).toHaveBeenCalledWith(
-        'FUEL-001',
-        'wales',
-        'uncertified',
-        systemDecidedBy
-      )
+      ).toHaveBeenCalledWith('FUEL-001', 'wales', 'uncertified', defaultUser)
       expect(result.redirect).toBe('/fuel-record/FUEL-001')
     })
 
@@ -750,7 +841,7 @@ describe('Approval Status Controller', () => {
 
       expect(
         approvalStatusData.updateFuelCertificationStatus
-      ).toHaveBeenCalledWith('FUEL-001', 'wales', 'certified', systemDecidedBy)
+      ).toHaveBeenCalledWith('FUEL-001', 'wales', 'certified', defaultUser)
       expect(result.redirect).toBe('/fuel-record/FUEL-001')
     })
 
@@ -841,6 +932,31 @@ describe('Approval Status Controller', () => {
       expect(result.redirect).toBe('/fuel-record/FUEL-001')
     })
 
+    it('should reject the request when auth credentials are missing', async () => {
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+        data: {
+          id: 'FUEL-001',
+          name: 'Cosytherm Briquettes',
+          certifications: {
+            wales: { status: 'certified' }
+          }
+        }
+      })
+
+      mockRequest.auth = undefined
+
+      const result = await fuelApprovalStatusDecisionController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(
+        approvalStatusData.updateFuelCertificationStatus
+      ).not.toHaveBeenCalled()
+      expect(mockH.view).toHaveBeenCalledWith('error/index', expect.any(Object))
+      expect(result.statusCode).toBe(500)
+    })
+
     it('should handle fuel not found (404 error thrown)', async () => {
       const notFoundError = new Error('Not found')
       notFoundError.status = 404
@@ -879,5 +995,34 @@ describe('Approval Status Controller', () => {
       expect(mockH.view).toHaveBeenCalledWith('error/index', expect.any(Object))
       expect(result.statusCode).toBe(500)
     })
+
+    it.each([400, 409])(
+      'should return %i when backend returns %i updating fuel status',
+      async (statusCode) => {
+        approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+          data: {
+            id: 'FUEL-001',
+            name: 'Cosytherm Briquettes',
+            certifications: { wales: { status: 'certified' } }
+          }
+        })
+        const backendError = new Error('Backend error')
+        backendError.status = statusCode
+        approvalStatusData.updateFuelCertificationStatus.mockRejectedValueOnce(
+          backendError
+        )
+
+        const result = await fuelApprovalStatusDecisionController.handler(
+          mockRequest,
+          mockH
+        )
+
+        expect(mockH.view).toHaveBeenCalledWith(
+          'error/index',
+          expect.any(Object)
+        )
+        expect(result.statusCode).toBe(statusCode)
+      }
+    )
   })
 })

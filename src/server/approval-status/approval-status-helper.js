@@ -117,8 +117,10 @@ export function deriveNewStatus(currentStatus, selectedValue) {
     // Uncertified: Yes means change to certified, No means stay uncertified
     return selectedValue === 'yes' ? 'certified' : 'uncertified'
   } else if (displayStatus === 'awaiting_decision') {
-    // Awaiting decision: select certified or uncertified
-    return selectedValue
+    // Awaiting decision: only certified or uncertified are valid choices
+    return ['certified', 'uncertified'].includes(selectedValue)
+      ? selectedValue
+      : null
   }
 
   return null
