@@ -269,6 +269,33 @@ describe('#reviewFuelController', () => {
     })
   })
 
+  test.each([
+    [
+      SUPPLIER_TYPE.MANUFACTURE,
+      [
+        'test results have been added and marked as Passed',
+        'fuel details review has been marked as Completed'
+      ]
+    ],
+    [
+      SUPPLIER_TYPE.REBRAND,
+      [
+        'letter from manufacturer is marked as Passed',
+        'all tasks for preparing the public listing are marked as Completed'
+      ]
+    ]
+  ])(
+    'shows the %s specific incomplete review conditions',
+    (supplierType, expected) => {
+      const viewModel = buildIncompleteReviewViewModel(
+        { name: 'Fuel', supplierType, applicationId: '7756-0001' },
+        'FUEL-001'
+      )
+
+      expect(viewModel.conditions).toEqual(expected)
+    }
+  )
+
   test('renders the incomplete review page when the fuel cannot be accepted yet', async () => {
     getFuelReviewMock.mockResolvedValue({
       data: {
