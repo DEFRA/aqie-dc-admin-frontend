@@ -54,7 +54,7 @@
                     {{ content.optionCertified }}
                   </label>
                   <div id="decision-certified-hint" class="govuk-hint govuk-radios__hint">
-                    {{ content.optionCertifiedHint.replace('{country}', countryDisplay) }}
+                    {{ content.optionCertifiedHint.replace('{country}', countryDisplay).replace('{entityType}', entityType) }}
                   </div>
                 </div>
                 <div class="govuk-radios__item">
@@ -69,7 +69,7 @@
                     {{ content.optionUncertified }}
                   </label>
                   <div id="decision-uncertified-hint" class="govuk-hint govuk-radios__hint">
-                    {{ content.optionUncertifiedHint.replace('{country}', countryDisplay) }}
+                    {{ content.optionUncertifiedHint.replace('{country}', countryDisplay).replace('{entityType}', entityType) }}
                   </div>
                 </div>
               {% else %}
@@ -98,7 +98,7 @@
           <button type="submit" class="govuk-button" data-module="govuk-button">
             {{ content.buttonConfirm }}
           </button>
-          <a href="{{ applianceRecordHref }}" class="govuk-link">
+          <a href="{{ recordHref }}" class="govuk-link">
             {{ content.buttonCancel }}
           </a>
         </div>

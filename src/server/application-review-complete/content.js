@@ -4,15 +4,13 @@ const journeys = {
   appliance: {
     applicationsLinkText: 'Return to appliance applications',
     recordsLinkText: 'Go to appliance records',
-    applicationLink: (applicationId) =>
-      `/review-appliance-application/${applicationId}`,
+    applicationLink: () => '/appliance-applications',
     recordsLink: '/appliance-records'
   },
   fuel: {
     applicationsLinkText: 'Return to fuel applications',
     recordsLinkText: 'Go to fuel records',
-    applicationLink: (applicationId) =>
-      `/review-fuel-application/${applicationId}`,
+    applicationLink: () => '/fuel-applications',
     recordsLink: '/fuel-records'
   }
 }
