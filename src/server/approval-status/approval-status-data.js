@@ -6,7 +6,7 @@ import { patchJson, fetchJson } from '../common/api/api.js'
  * @returns {Promise<Object>} Appliance details
  */
 export async function getApplianceForApprovalStatus(applianceId) {
-  return fetchJson(`/appliances/${encodeURIComponent(applianceId)}`)
+  return fetchJson(`/admin/appliances/${encodeURIComponent(applianceId)}`)
 }
 
 /**

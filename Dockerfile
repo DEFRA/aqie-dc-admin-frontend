@@ -42,7 +42,7 @@ COPY --from=production_build /home/node/package*.json ./
 COPY --from=production_build /home/node/src ./src/
 COPY --from=production_build /home/node/.public/ ./.public/
 
-RUN npm install --omit=dev --no-audit --no-fund
+RUN npm ci --omit=dev
 
 ARG PORT
 ENV PORT=${PORT}

@@ -50,10 +50,12 @@ describe('Approval Status Controller', () => {
       const mockAppliance = {
         id: 'APP-001',
         modelName: 'Test Stove',
-        englandCertification: {
-          status: 'certified',
-          decidedAt: new Date('2026-01-01'),
-          decidedBy: { name: 'John', email: 'john@example.com' }
+        certifications: {
+          england: {
+            status: 'certified',
+            decidedAt: new Date('2026-01-01'),
+            decidedBy: { name: 'John', email: 'john@example.com' }
+          }
         }
       }
 
@@ -76,10 +78,12 @@ describe('Approval Status Controller', () => {
       const mockAppliance = {
         id: 'APP-001',
         modelName: 'Test Stove',
-        englandCertification: {
-          status: 'uncertified',
-          decidedAt: new Date('2026-02-01'),
-          decidedBy: { name: 'Jane', email: 'jane@example.com' }
+        certifications: {
+          england: {
+            status: 'uncertified',
+            decidedAt: new Date('2026-02-01'),
+            decidedBy: { name: 'Jane', email: 'jane@example.com' }
+          }
         }
       }
 
@@ -98,8 +102,10 @@ describe('Approval Status Controller', () => {
       const mockAppliance = {
         id: 'APP-001',
         modelName: 'Test Stove',
-        englandCertification: {
-          status: 'awaiting_decision'
+        certifications: {
+          england: {
+            status: 'awaiting_decision'
+          }
         }
       }
 
@@ -131,10 +137,12 @@ describe('Approval Status Controller', () => {
       const mockAppliance = {
         id: 'APP-001',
         modelName: 'Test Stove',
-        englandCertification: { status: 'certified' },
-        scotlandCertification: { status: 'uncertified' },
-        walesCertification: { status: 'awaiting_decision' },
-        nIrelandCertification: { status: 'awaiting_decision' }
+        certifications: {
+          england: { status: 'certified' },
+          scotland: { status: 'uncertified' },
+          wales: { status: 'awaiting_decision' },
+          northernIreland: { status: 'awaiting_decision' }
+        }
       }
 
       const countries = ['england', 'scotland', 'wales', 'northern-ireland']
@@ -186,7 +194,9 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'APP-001',
           modelName: 'Test Stove',
-          englandCertification: { status: 'certified' }
+          certifications: {
+            england: { status: 'certified' }
+          }
         }
       })
 
@@ -205,7 +215,9 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'APP-001',
           modelName: 'Test Stove',
-          englandCertification: { status: 'certified' }
+          certifications: {
+            england: { status: 'certified' }
+          }
         }
       })
       approvalStatusData.updateCertificationStatus.mockResolvedValueOnce({
@@ -233,7 +245,9 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'APP-001',
           modelName: 'Test Stove',
-          englandCertification: { status: 'uncertified' }
+          certifications: {
+            england: { status: 'uncertified' }
+          }
         }
       })
       approvalStatusData.updateCertificationStatus.mockResolvedValueOnce({
@@ -256,7 +270,9 @@ describe('Approval Status Controller', () => {
       approvalStatusData.getApplianceForApprovalStatus.mockResolvedValueOnce({
         data: {
           id: 'APP-001',
-          englandCertification: { status: 'certified' }
+          certifications: {
+            england: { status: 'certified' }
+          }
         }
       })
       approvalStatusData.updateCertificationStatus.mockResolvedValueOnce({
@@ -281,7 +297,9 @@ describe('Approval Status Controller', () => {
       approvalStatusData.getApplianceForApprovalStatus.mockResolvedValueOnce({
         data: {
           id: 'APP-001',
-          englandCertification: { status: 'awaiting_decision' }
+          certifications: {
+            england: { status: 'awaiting_decision' }
+          }
         }
       })
       approvalStatusData.updateCertificationStatus.mockResolvedValueOnce({
@@ -304,7 +322,9 @@ describe('Approval Status Controller', () => {
       approvalStatusData.getApplianceForApprovalStatus.mockResolvedValueOnce({
         data: {
           id: 'APP-001',
-          englandCertification: { status: 'awaiting_decision' }
+          certifications: {
+            england: { status: 'awaiting_decision' }
+          }
         }
       })
       approvalStatusData.updateCertificationStatus.mockResolvedValueOnce({
@@ -328,7 +348,9 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'APP-001',
           modelName: 'Test Stove',
-          englandCertification: { status: 'certified' }
+          certifications: {
+            england: { status: 'certified' }
+          }
         }
       })
 
@@ -360,7 +382,9 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'APP-001',
           modelName: 'Test Stove',
-          englandCertification: { status: 'awaiting_decision' }
+          certifications: {
+            england: { status: 'awaiting_decision' }
+          }
         }
       })
 
@@ -383,7 +407,9 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'APP-001',
           modelName: 'Test Stove',
-          englandCertification: { status: 'certified' }
+          certifications: {
+            england: { status: 'certified' }
+          }
         }
       })
 
@@ -398,7 +424,9 @@ describe('Approval Status Controller', () => {
       approvalStatusData.getApplianceForApprovalStatus.mockResolvedValueOnce({
         data: {
           id: 'APP-001',
-          englandCertification: { status: 'certified' }
+          certifications: {
+            england: { status: 'certified' }
+          }
         }
       })
 
@@ -419,7 +447,9 @@ describe('Approval Status Controller', () => {
       approvalStatusData.getApplianceForApprovalStatus.mockResolvedValueOnce({
         data: {
           id: 'APP-001',
-          englandCertification: { status: 'certified' }
+          certifications: {
+            england: { status: 'certified' }
+          }
         }
       })
       approvalStatusData.updateCertificationStatus.mockResolvedValueOnce({
@@ -452,7 +482,9 @@ describe('Approval Status Controller', () => {
       approvalStatusData.getApplianceForApprovalStatus.mockResolvedValueOnce({
         data: {
           id: 'APP-001',
-          englandCertification: { status: 'certified' }
+          certifications: {
+            england: { status: 'certified' }
+          }
         }
       })
       approvalStatusData.updateCertificationStatus.mockRejectedValueOnce(
@@ -481,10 +513,12 @@ describe('Approval Status Controller', () => {
       const mockFuel = {
         id: 'FUEL-001',
         name: 'Cosytherm Briquettes',
-        englandCertification: { status: 'awaiting_decision' },
-        scotlandCertification: { status: 'awaiting_decision' },
-        walesCertification: { status: 'certified' },
-        nIrelandCertification: { status: 'awaiting_decision' }
+        certifications: {
+          england: { status: 'awaiting_decision' },
+          scotland: { status: 'awaiting_decision' },
+          wales: { status: 'certified' },
+          northernIreland: { status: 'awaiting_decision' }
+        }
       }
 
       approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
@@ -508,17 +542,70 @@ describe('Approval Status Controller', () => {
         'Do you want to change the approval status for this fuel to uncertified in Wales?'
       )
       expect(viewData.currentStatus).toBe('certified')
+      expect(viewData.radioOptions.map((o) => o.value)).toEqual(['yes', 'no'])
       expect(viewData.recordHref).toBe('/fuel-record/FUEL-001')
     })
 
-    it('should handle all four countries for fuels', async () => {
+    it('should render approval status form for uncertified fuel', async () => {
       const mockFuel = {
         id: 'FUEL-001',
         name: 'Cosytherm Briquettes',
-        englandCertification: { status: 'certified' },
-        scotlandCertification: { status: 'uncertified' },
-        walesCertification: { status: 'awaiting_decision' },
-        nIrelandCertification: { status: 'awaiting_decision' }
+        certifications: {
+          wales: { status: 'uncertified' }
+        }
+      }
+
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+        data: mockFuel
+      })
+
+      await fuelApprovalStatusController.handler(mockRequest, mockH)
+
+      const [, viewData] = mockH.view.mock.calls[0]
+      expect(viewData.currentStatus).toBe('uncertified')
+      expect(viewData.heading).toBe(
+        'Change approval status in Wales for Cosytherm Briquettes'
+      )
+      expect(viewData.question).toContain('to certified')
+      expect(viewData.radioOptions.map((o) => o.value)).toEqual(['yes', 'no'])
+    })
+
+    it('should render approval status form for awaiting_decision or missing country fuel', async () => {
+      const mockFuel = {
+        id: 'FUEL-001',
+        name: 'Cosytherm Briquettes',
+        certifications: {
+          wales: { status: 'awaiting_decision' }
+        }
+      }
+
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+        data: mockFuel
+      })
+
+      await fuelApprovalStatusController.handler(mockRequest, mockH)
+
+      const [, viewData] = mockH.view.mock.calls[0]
+      expect(viewData.currentStatus).toBe('awaiting_decision')
+      expect(viewData.heading).toBe(
+        'Set approval status in Wales for Cosytherm Briquettes'
+      )
+      expect(viewData.radioOptions.map((o) => o.value)).toEqual([
+        'certified',
+        'uncertified'
+      ])
+    })
+
+    it('should handle all four countries for fuels including northernIreland key', async () => {
+      const mockFuel = {
+        id: 'FUEL-001',
+        name: 'Cosytherm Briquettes',
+        certifications: {
+          england: { status: 'certified' },
+          scotland: { status: 'uncertified' },
+          wales: { status: 'awaiting_decision' },
+          northernIreland: { status: 'certified' }
+        }
       }
 
       const countries = ['england', 'scotland', 'wales', 'northern-ireland']
@@ -534,6 +621,12 @@ describe('Approval Status Controller', () => {
         'Welsh government',
         'government of Northern Ireland'
       ]
+      const expectedStatuses = [
+        'certified',
+        'uncertified',
+        'awaiting_decision',
+        'certified'
+      ]
 
       for (let i = 0; i < countries.length; i++) {
         approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
@@ -547,6 +640,7 @@ describe('Approval Status Controller', () => {
         const [, viewData] = mockH.view.mock.calls[i]
         expect(viewData.heading).toContain(expectedCountryNames[i])
         expect(viewData.disclaimer).toContain(expectedGovernments[i])
+        expect(viewData.currentStatus).toBe(expectedStatuses[i])
       }
     })
 
@@ -606,7 +700,9 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'FUEL-001',
           name: 'Cosytherm Briquettes',
-          walesCertification: { status: 'certified' }
+          certifications: {
+            wales: { status: 'certified' }
+          }
         }
       })
       approvalStatusData.updateFuelCertificationStatus.mockResolvedValueOnce({
@@ -631,12 +727,41 @@ describe('Approval Status Controller', () => {
       expect(result.redirect).toBe('/fuel-record/FUEL-001')
     })
 
+    it('should send certified when decision is yes for uncertified fuel', async () => {
+      approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
+        data: {
+          id: 'FUEL-001',
+          name: 'Cosytherm Briquettes',
+          certifications: {
+            wales: { status: 'uncertified' }
+          }
+        }
+      })
+      approvalStatusData.updateFuelCertificationStatus.mockResolvedValueOnce({
+        success: true
+      })
+
+      mockRequest.payload.decision = 'yes'
+
+      const result = await fuelApprovalStatusDecisionController.handler(
+        mockRequest,
+        mockH
+      )
+
+      expect(
+        approvalStatusData.updateFuelCertificationStatus
+      ).toHaveBeenCalledWith('FUEL-001', 'wales', 'certified', systemDecidedBy)
+      expect(result.redirect).toBe('/fuel-record/FUEL-001')
+    })
+
     it('should update to certified when awaiting decision and certified selected', async () => {
       approvalStatusData.getFuelForApprovalStatus.mockResolvedValueOnce({
         data: {
           id: 'FUEL-001',
           name: 'Cosytherm Briquettes',
-          walesCertification: { status: 'awaiting_decision' }
+          certifications: {
+            wales: { status: 'awaiting_decision' }
+          }
         }
       })
       approvalStatusData.updateFuelCertificationStatus.mockResolvedValueOnce({
@@ -667,7 +792,9 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'FUEL-001',
           name: 'Cosytherm Briquettes',
-          walesCertification: { status: 'certified' }
+          certifications: {
+            wales: { status: 'certified' }
+          }
         }
       })
 
@@ -695,7 +822,9 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'FUEL-001',
           name: 'Cosytherm Briquettes',
-          walesCertification: { status: 'certified' }
+          certifications: {
+            wales: { status: 'certified' }
+          }
         }
       })
 
@@ -733,7 +862,9 @@ describe('Approval Status Controller', () => {
         data: {
           id: 'FUEL-001',
           name: 'Cosytherm Briquettes',
-          walesCertification: { status: 'certified' }
+          certifications: {
+            wales: { status: 'certified' }
+          }
         }
       })
       approvalStatusData.updateFuelCertificationStatus.mockRejectedValueOnce(

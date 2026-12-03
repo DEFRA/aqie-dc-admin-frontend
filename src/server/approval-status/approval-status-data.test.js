@@ -18,7 +18,9 @@ describe('Approval Status Data Helper', () => {
       const mockAppliance = {
         id: 'APP-001',
         modelName: 'Test Stove',
-        englandCertification: { status: 'certified' }
+        certifications: {
+          england: { status: 'certified' }
+        }
       }
 
       fetchJson.mockResolvedValueOnce(mockAppliance)
@@ -26,7 +28,7 @@ describe('Approval Status Data Helper', () => {
       const result =
         await approvalStatusData.getApplianceForApprovalStatus('APP-001')
 
-      expect(fetchJson).toHaveBeenCalledWith('/appliances/APP-001')
+      expect(fetchJson).toHaveBeenCalledWith('/admin/appliances/APP-001')
       expect(result).toEqual(mockAppliance)
     })
 
@@ -42,11 +44,9 @@ describe('Approval Status Data Helper', () => {
     it('should encode appliance ID in URL', async () => {
       fetchJson.mockResolvedValueOnce({})
 
-      await approvalStatusData.getApplianceForApprovalStatus('APP-001-ENCODED')
+      await approvalStatusData.getApplianceForApprovalStatus('APP/001')
 
-      expect(fetchJson).toHaveBeenCalledWith(
-        expect.stringContaining('APP-001-ENCODED')
-      )
+      expect(fetchJson).toHaveBeenCalledWith('/admin/appliances/APP%2F001')
     })
 
     it('should handle API errors', async () => {
@@ -124,15 +124,15 @@ describe('Approval Status Data Helper', () => {
       patchJson.mockResolvedValueOnce({ success: true })
 
       await approvalStatusData.updateCertificationStatus(
-        'APP-001-ENCODED',
+        'APP/001',
         'england',
         'certified',
         decidedBy
       )
 
       expect(patchJson).toHaveBeenCalledWith(
-        expect.stringContaining('APP-001-ENCODED'),
-        expect.any(Object)
+        '/appliances/APP%2F001/certification/england',
+        { status: 'certified', decidedBy }
       )
     })
 
@@ -206,7 +206,7 @@ describe('Approval Status Data Helper', () => {
         success: true,
         data: {
           id: 'FUEL-001',
-          certifications: { wales: { status: 'uncertified' } }
+          walesCertification: { status: 'uncertified' }
         }
       }
 

@@ -18,6 +18,13 @@ const countryGovernmentPhrases = {
   'northern-ireland': 'government of Northern Ireland'
 }
 
+const countryCertificationKeys = {
+  england: 'england',
+  scotland: 'scotland',
+  wales: 'wales',
+  'northern-ireland': 'northernIreland'
+}
+
 const certificationFields = {
   england: 'englandCertification',
   scotland: 'scotlandCertification',
@@ -47,7 +54,14 @@ function mapStatusForDisplay(schemaStatus) {
  * Current certification status for a country; no record means awaiting a decision.
  */
 export function getCurrentStatus(record, country) {
-  return record[certificationFields[country]]?.status || 'awaiting_decision'
+  const nestedKey = countryCertificationKeys[country]
+  const flatField = certificationFields[country]
+
+  return (
+    record.certifications?.[nestedKey]?.status ||
+    record[flatField]?.status ||
+    'awaiting_decision'
+  )
 }
 
 /**
