@@ -31,10 +31,16 @@ export const reviewFuelContent = {
       heading: 'Incomplete review',
       intro: (fuelName) =>
         `You cannot accept ${fuelName} for government approval until:`,
-      conditions: [
-        'test results have been added and marked as Passed',
-        'fuel details review has been marked as Completed'
-      ],
+      conditions: {
+        manufacture: [
+          'test results have been added and marked as Passed',
+          'fuel details review has been marked as Completed'
+        ],
+        rebrand: [
+          'letter from manufacturer is marked as Passed',
+          'all tasks for preparing the public listing are marked as Completed'
+        ]
+      },
       returnLink: (fuelName) => `Return to ${fuelName} review`,
       applicationBreadcrumb: (applicationId) =>
         `Review fuel application ${formatApplicationId(applicationId)}`

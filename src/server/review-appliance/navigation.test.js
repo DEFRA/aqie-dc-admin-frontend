@@ -20,8 +20,8 @@ describe('#path builders', () => {
     expect(appliancePath('1084', 'APP-1')).toBe(
       '/review-appliance-application/1084/review-appliance/APP-1'
     )
-    expect(incompleteReviewPath('1084', 'APP-1')).toBe(
-      '/review-appliance-application/1084/review-appliance/APP-1/incomplete-review'
+    expect(incompleteReviewPath('APP-1')).toBe(
+      '/review-appliance/APP-1/incomplete-review'
     )
   })
 
@@ -29,8 +29,8 @@ describe('#path builders', () => {
     expect(appliancePath('1084', 'APP/1')).toBe(
       '/review-appliance-application/1084/review-appliance/APP%2F1'
     )
-    expect(incompleteReviewPath('1084', 'APP/1')).toBe(
-      '/review-appliance-application/1084/review-appliance/APP%2F1/incomplete-review'
+    expect(incompleteReviewPath('APP/1')).toBe(
+      '/review-appliance/APP%2F1/incomplete-review'
     )
     expect(applicationPath('10/84')).toBe(
       '/review-appliance-application/10%2F84'

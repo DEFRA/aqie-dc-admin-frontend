@@ -18,8 +18,8 @@ export const applianceDetailsPath = (applicationId, applianceId) =>
 export const applianceDetailsFieldPath = (applicationId, applianceId, field) =>
   `${applianceDetailsPath(applicationId, applianceId)}/${field}`
 
-export const incompleteReviewPath = (applicationId, applianceId) =>
-  appliancePagePath(applicationId, applianceId, 'incomplete-review')
+export const incompleteReviewPath = (applianceId) =>
+  `/review-appliance/${encodeURIComponent(applianceId)}/incomplete-review`
 
 /**
  * Breadcrumb trail shared by the appliance review page and its incomplete-review
