@@ -44,7 +44,7 @@ describe('#Application review complete Controller', () => {
     expect(statusCode).toBe(statusCodes.ok)
     expect(result).toContain('Review complete')
     expect(result).toContain('Your review of application app-1 is complete.')
-    expect(result).toContain('href="/review-appliance-application/app-1"')
+    expect(result).toContain('href="/appliance-applications"')
     expect(result).toContain('href="/appliance-records"')
     expect(result).toContain('href="/manage-certification"')
     expect(result).toContain('Return to appliance applications')
@@ -67,7 +67,7 @@ describe('#Application review complete Controller', () => {
     })
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect(result).toContain('href="/review-fuel-application/app-1"')
+    expect(result).toContain('href="/fuel-applications"')
     expect(result).toContain('href="/fuel-records"')
     expect(result).toContain('Return to fuel applications')
     expect(result).toContain('Go to fuel records')
