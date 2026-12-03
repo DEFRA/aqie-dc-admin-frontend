@@ -25,7 +25,9 @@ export function buildIncompleteReviewViewModel(fuel, fuelId) {
     pageTitle: content.incompleteReview.heading,
     heading: content.incompleteReview.heading,
     intro: content.incompleteReview.intro(fuelName),
-    conditions: content.incompleteReview.conditions,
+    conditions: isManufacturerFuel(fuel)
+      ? content.incompleteReview.conditions.manufacture
+      : content.incompleteReview.conditions.rebrand,
     returnLinkText: content.incompleteReview.returnLink(fuelName),
     returnHref: reviewFuelHref,
     backLink: { href: reviewFuelHref },
