@@ -42,43 +42,23 @@ export const buildCertificationTableRows = (fuelId, certifications) =>
     ]
   })
 
-export const buildDetailsRows = (fuel) => {
-  const recordHref = buildRecordHref(fuel.id)
-  // Legacy records use a legacy reference string (e.g. CAA-EA-00001720);
-  // non-legacy records use the modern applicationId UUID.
-  const applicationId = fuel.isLegacyRecord
-    ? fuel.legacy?.applicationId
-    : fuel.applicationId
-
-  const details = [
-    {
-      label: content.detailsItems.fuelDetails,
-      href: `${recordHref}/fuel-details`
-    }
-  ]
-
-  if (
-    !fuel.isLegacyRecord &&
-    fuel.supplierType === content.supplierTypes.manufacture
-  ) {
-    details.push({
-      label: content.detailsItems.testResults,
-      href: `${recordHref}/test-results`
-    })
+const toDetailsRow = ({ label, href, hiddenText }) => ({
+  key: { text: label },
+  actions: {
+    items: [
+      {
+        href,
+        text: content.actionText,
+        visuallyHiddenText: hiddenText ?? label.toLowerCase()
+      }
+    ]
   }
 })
 
-  details.push(
-    {
-      label: content.formatApplicationDetailsLabel(applicationId),
-      href: `${recordHref}/application-details`,
-      hiddenText: 'application details'
-    },
-    {
-      label: content.detailsItems.actionHistory,
-      href: `${recordHref}/action-history`
-    }
-  )
+const fuelDetailsLink = (fuel) => ({
+  label: content.detailsItems.fuelDetails,
+  href: `${buildRecordHref(fuel.id)}/fuel-details`
+})
 
 const testResultsLink = (fuel) => ({
   label: content.detailsItems.testResults,
@@ -99,13 +79,23 @@ const actionHistoryLink = (fuel) => ({
   href: `${buildRecordHref(fuel.id)}/action-history`
 })
 
+// Legacy records use a legacy reference string (e.g. CAA-EA-00001720);
+// non-legacy records use the modern applicationId UUID.
+// Test results only appear for non-legacy Manufacture fuels.
 export const buildDetailsRows = (fuel) => {
   const isManufacturer = fuel.supplierType === content.supplierTypes.manufacture
+  const applicationId = fuel.isLegacyRecord
+    ? fuel.legacy?.applicationId
+    : fuel.applicationId
 
   return [
     fuelDetailsLink(fuel),
-    ...(isManufacturer ? [testResultsLink(fuel)] : []),
-    applicationDetailsLink(fuel),
+    ...(!fuel.isLegacyRecord && isManufacturer ? [testResultsLink(fuel)] : []),
+    {
+      label: content.formatApplicationDetailsLabel(applicationId),
+      href: `${buildRecordHref(fuel.id)}/application-details`,
+      hiddenText: 'application details'
+    },
     actionHistoryLink(fuel)
   ].map(toDetailsRow)
 }
