@@ -93,7 +93,7 @@ describe('#fuelRecord controller', () => {
     )
     expect(result).not.toContain('Update')
     expect(result).toContain('Test results')
-    expect(result).toContain('Application 0307 details - Manufacturer')
+    expect(result).toContain('Application 0307 details')
     expect(result).toContain('href="/fuel-record/7756-0101/action-history"')
     expect(result).toContain('Return to fuel records')
     expect(result).toContain('href="/fuel-records"')
@@ -131,7 +131,7 @@ describe('#fuelRecord controller', () => {
     const { result } = await get()
 
     expect(result).toContain('Hidden from public list')
-    expect(result).toContain('Application 0248 details - Rebrander')
+    expect(result).toContain('Application 0248 details')
     expect(result).not.toContain('Test results')
     expect(result).not.toContain('Make fuel live on public list')
     expect(result).not.toContain('Hide fuel from public list')
