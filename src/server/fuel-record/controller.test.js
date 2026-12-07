@@ -155,6 +155,35 @@ describe('#fuelRecord controller', () => {
     expect(result).toContain('govuk-caption-xl')
   })
 
+  test.each([
+    ['live', 'Live on public list'],
+    ['pending', 'Pending government approval'],
+    ['hidden', 'Hidden from public list']
+  ])(
+    'renders a %s legacy fuel with the legacy details section',
+    async (status, label) => {
+      getFuelRecordMock.mockResolvedValue(
+        backendFuel({
+          status,
+          applicationId: 'CAA-EA-00000799',
+          isLegacyRecord: true,
+          hasLegacyComments: true
+        })
+      )
+
+      const { result } = await get()
+
+      expect(result).toContain(label)
+      expect(result).toContain('Legacy comments')
+      expect(result).toContain('href="/fuel-record/7756-0101/legacy-comments"')
+      expect(result).toContain('Application CAA-EA-00000799 details')
+      expect(result).not.toContain('details - Manufacturer')
+      expect(result).not.toContain('Test results')
+      expect(result).toContain('Action history')
+      expect(result).toContain('Certification status')
+    }
+  )
+
   test('AC5 renders a fuel hidden by HETAS with a make live button', async () => {
     getFuelRecordMock.mockResolvedValue(
       backendFuel({ status: 'hidden', isVisibleToPublic: false })

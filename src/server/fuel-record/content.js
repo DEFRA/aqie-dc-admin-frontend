@@ -72,6 +72,7 @@ export const fuelRecordContent = {
     detailsItems: {
       fuelDetails: 'Fuel details',
       testResults: 'Test results',
+      legacyComments: 'Legacy comments',
       actionHistory: 'Action history'
     },
 

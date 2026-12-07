@@ -9,13 +9,14 @@ import { fetchJson } from '../common/api/api.js'
  * @typedef {Object} AdminFuel
  * @property {string} id
  * @property {string} name - brandName, '' when missing
- * @property {string|null} applicationId
+ * @property {string|null} applicationId - the legacy application id for legacy records
  * @property {'Manufacture'|'Rebrand'|null} supplierType
  * @property {'pending'|'live'|'hidden'|'rejected'} status
  * @property {{ england: CountryCertification, scotland: CountryCertification, wales: CountryCertification, northernIreland: CountryCertification }} certifications
  * @property {boolean} canTogglePublicVisibility
  * @property {boolean} isVisibleToPublic
  * @property {boolean} isLegacyRecord
+ * @property {boolean} hasLegacyComments
  * @property {Object|null} technicalReview
  * @property {boolean} hasTestResults
  *
