@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
+  buildRejectedDetailsRows,
   buildActions,
   buildCertificationTableRows,
   buildDetailsRows,
@@ -128,6 +129,49 @@ describe('#fuel-record-helpers', () => {
         { text: 'Fuel', href: '/fuel-record/F-1' }
       ],
       returnToRecord: 'Return to record'
+    })
+  })
+
+  describe('rejected record details', () => {
+    const rejectedFuel = {
+      id: '0302',
+      applicationId: '1234-0302',
+      supplierType: 'Manufacture',
+      technicalReview: {
+        reviewedAt: '2026-01-10T00:00:00.000Z',
+        reviewedBy: { name: 'Calvin May' }
+      },
+      hasTestResults: true
+    }
+
+    test('lists rejection details then fuel details, test results and application details', () => {
+      const rows = buildRejectedDetailsRows(rejectedFuel)
+
+      expect(rows.map((row) => row.key.text)).toEqual([
+        'Date rejected',
+        'Rejected by',
+        'Fuel details',
+        'Test results',
+        'Application 0302 details - Manufacturer'
+      ])
+      expect(rows[0].value.text).toBe('10 January 2026')
+      expect(rows[1].value.text).toBe('Calvin May')
+      expect(rows[4].actions.items[0]).toEqual({
+        href: '/fuel-record/0302/application-details',
+        text: 'View',
+        visuallyHiddenText: 'application details'
+      })
+    })
+
+    test('omits the test results row when none were entered and labels a rebrander', () => {
+      const rows = buildRejectedDetailsRows({
+        ...rejectedFuel,
+        supplierType: 'Rebrand',
+        hasTestResults: false
+      })
+
+      expect(rows.map((row) => row.key.text)).not.toContain('Test results')
+      expect(rows.at(-1).key.text).toBe('Application 0302 details - Rebrander')
     })
   })
 })

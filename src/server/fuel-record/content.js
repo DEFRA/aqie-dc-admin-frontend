@@ -83,6 +83,11 @@ export const fuelRecordContent = {
       return supplierLabel ? `${base} - ${supplierLabel}` : base
     },
 
+    rejected: {
+      dateRejected: 'Date rejected',
+      rejectedBy: 'Rejected by'
+    },
+
     actionText: 'View',
     changeText: 'Change',
     changeHiddenText: (country) => ` certification status for ${country}`,

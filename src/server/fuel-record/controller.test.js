@@ -100,6 +100,61 @@ describe('#fuelRecord controller', () => {
     expect(result).not.toContain('Date last certified')
   })
 
+  test('renders the rejected layout without certification status or actions', async () => {
+    getFuelRecordMock.mockResolvedValue(
+      backendFuel({
+        name: 'Ecoglow',
+        applicationId: '1234-0302',
+        status: 'rejected',
+        certifications: allCountries('awaiting_decision'),
+        canTogglePublicVisibility: false,
+        technicalReview: {
+          reviewedAt: '2026-01-10T00:00:00.000Z',
+          reviewedBy: { name: 'Calvin May' }
+        },
+        hasTestResults: false
+      })
+    )
+
+    const { result } = await get()
+
+    expect(result).toContain('govuk-tag--red')
+    expect(result).toContain('Date rejected')
+    expect(result).toContain('10 January 2026')
+    expect(result).toContain('Calvin May')
+    expect(result).toContain('Application 0302 details - Manufacturer')
+    expect(result).toContain('application details (Details)</span>')
+    expect(result).not.toContain('Test results')
+    expect(result).not.toContain('Certification status')
+    expect(result).not.toContain('Action history')
+    expect(result).toContain('Return to fuel records')
+  })
+
+  test('rejected Rebrand record shows Rebrander, test results when entered, and breadcrumbs', async () => {
+    getFuelRecordMock.mockResolvedValue(
+      backendFuel({
+        name: 'Ecoglow',
+        applicationId: '1234-0302',
+        supplierType: 'Rebrand',
+        status: 'rejected',
+        technicalReview: {
+          reviewedAt: '2026-01-10T00:00:00.000Z',
+          reviewedBy: { name: 'Calvin May' }
+        },
+        hasTestResults: true
+      })
+    )
+
+    const { result } = await get()
+
+    expect(result).toContain('Application 0302 details - Rebrander')
+    expect(result).not.toContain('details - Manufacturer')
+    expect(result).toContain('href="/fuel-record/7756-0101/test-results"')
+    expect(result).toContain('govuk-breadcrumbs')
+    expect(result).toContain('govuk-back-link')
+    expect(result).toContain('govuk-caption-xl')
+  })
+
   test('AC5 renders a fuel hidden by HETAS with a make live button', async () => {
     getFuelRecordMock.mockResolvedValue(
       backendFuel({ status: 'hidden', isVisibleToPublic: false })
