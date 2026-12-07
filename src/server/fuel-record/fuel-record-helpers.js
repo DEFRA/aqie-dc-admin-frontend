@@ -44,6 +44,12 @@ export const buildCertificationTableRows = (fuelId, certifications) =>
 
 export const buildDetailsRows = (fuel) => {
   const recordHref = buildRecordHref(fuel.id)
+  // Legacy records use a legacy reference string (e.g. CAA-EA-00001720);
+  // non-legacy records use the modern applicationId UUID.
+  const applicationId = fuel.isLegacyRecord
+    ? fuel.legacy?.applicationId
+    : fuel.applicationId
+
   const details = [
     {
       label: content.detailsItems.fuelDetails,
@@ -51,7 +57,10 @@ export const buildDetailsRows = (fuel) => {
     }
   ]
 
-  if (fuel.supplierType === content.supplierTypes.manufacture) {
+  if (
+    !fuel.isLegacyRecord &&
+    fuel.supplierType === content.supplierTypes.manufacture
+  ) {
     details.push({
       label: content.detailsItems.testResults,
       href: `${recordHref}/test-results`
@@ -60,10 +69,7 @@ export const buildDetailsRows = (fuel) => {
 
   details.push(
     {
-      label: content.formatApplicationDetailsLabel(
-        fuel.applicationId,
-        fuel.supplierType
-      ),
+      label: content.formatApplicationDetailsLabel(applicationId),
       href: `${recordHref}/application-details`,
       hiddenText: 'application details'
     },
