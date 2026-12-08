@@ -79,13 +79,23 @@ const actionHistoryLink = (fuel) => ({
   href: `${buildRecordHref(fuel.id)}/action-history`
 })
 
+// Legacy records use a legacy reference string (e.g. CAA-EA-00001720);
+// non-legacy records use the modern applicationId UUID.
+// Test results only appear for non-legacy Manufacture fuels.
 export const buildDetailsRows = (fuel) => {
   const isManufacturer = fuel.supplierType === content.supplierTypes.manufacture
+  const applicationId = fuel.isLegacyRecord
+    ? fuel.legacy?.applicationId
+    : fuel.applicationId
 
   return [
     fuelDetailsLink(fuel),
-    ...(isManufacturer ? [testResultsLink(fuel)] : []),
-    applicationDetailsLink(fuel),
+    ...(!fuel.isLegacyRecord && isManufacturer ? [testResultsLink(fuel)] : []),
+    {
+      label: content.formatApplicationDetailsLabel(applicationId),
+      href: `${buildRecordHref(fuel.id)}/application-details`,
+      hiddenText: 'application details'
+    },
     actionHistoryLink(fuel)
   ].map(toDetailsRow)
 }
