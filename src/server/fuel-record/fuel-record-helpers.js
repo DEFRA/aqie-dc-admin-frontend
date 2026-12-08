@@ -55,8 +55,11 @@ const toDetailsRow = ({ label, href, hiddenText }) => ({
   }
 })
 
+const itemsFor = (fuel) =>
+  fuel.isLegacyRecord ? content.legacyDetailsItems : content.detailsItems
+
 const fuelDetailsLink = (fuel) => ({
-  label: content.detailsItems.fuelDetails,
+  label: itemsFor(fuel).fuelDetails,
   href: `${buildRecordHref(fuel.id)}/fuel-details`
 })
 
@@ -66,7 +69,7 @@ const testResultsLink = (fuel) => ({
 })
 
 const legacyCommentsLink = (fuel) => ({
-  label: content.detailsItems.legacyComments,
+  label: content.legacyDetailsItems.legacyComments,
   href: `${buildRecordHref(fuel.id)}/legacy-comments`
 })
 
@@ -84,7 +87,7 @@ const applicationDetailsLink = (fuel) => ({
 })
 
 const actionHistoryLink = (fuel) => ({
-  label: content.detailsItems.actionHistory,
+  label: itemsFor(fuel).actionHistory,
   href: `${buildRecordHref(fuel.id)}/action-history`
 })
 
