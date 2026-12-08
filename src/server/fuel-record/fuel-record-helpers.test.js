@@ -31,7 +31,7 @@ describe('#fuel-record-helpers', () => {
     )
   })
 
-  test('includes test results only for Manufacture fuels', () => {
+  test('includes test results only for non-legacy Manufacture fuels', () => {
     const manufacture = buildDetailsRows({
       id: 'F-1',
       supplierType: 'Manufacture',
@@ -46,12 +46,12 @@ describe('#fuel-record-helpers', () => {
     expect(manufacture.map((row) => row.key.text)).toEqual([
       'Fuel details',
       'Test results',
-      'Application 0307 details - Manufacturer',
+      'Application 0307 details',
       'Action history'
     ])
     expect(rebrand.map((row) => row.key.text)).toEqual([
       'Fuel details',
-      'Application 0304 details - Rebrander',
+      'Application 0304 details',
       'Action history'
     ])
     expect(manufacture[0].actions.items[0]).toEqual({
@@ -62,6 +62,41 @@ describe('#fuel-record-helpers', () => {
     expect(manufacture[2].actions.items[0].visuallyHiddenText).toBe(
       'application details'
     )
+  })
+
+  test('uses legacy.applicationId for the label on legacy fuel records', () => {
+    const rows = buildDetailsRows({
+      id: 'F-1',
+      isLegacyRecord: true,
+      legacy: { applicationId: 'CAA-EA-00001720' }
+    })
+
+    expect(rows.map((row) => row.key.text)).toEqual([
+      'Fuel details',
+      'Application CAA-EA-00001720 details',
+      'Action history'
+    ])
+  })
+
+  test('shows "Application details" label when legacy record has no applicationId', () => {
+    const rows = buildDetailsRows({
+      id: 'F-1',
+      isLegacyRecord: true,
+      legacy: {}
+    })
+
+    expect(rows.find((r) => r.key.text === 'Application details')).toBeDefined()
+  })
+
+  test('omits test results for legacy Manufacture fuels', () => {
+    const rows = buildDetailsRows({
+      id: 'F-1',
+      isLegacyRecord: true,
+      supplierType: 'Manufacture',
+      legacy: { applicationId: 'CAA-EA-00001720' }
+    })
+
+    expect(rows.map((r) => r.key.text)).not.toContain('Test results')
   })
 
   test.each([

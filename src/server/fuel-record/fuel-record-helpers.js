@@ -75,12 +75,12 @@ const legacyCommentsLink = (fuel) => ({
 
 // Legacy records never went through the new application process, so (as for appliances)
 // they show the legacy application id, without the supplier type.
-const applicationDetailsLink = (fuel) => ({
+const applicationDetailsLink = (fuel, showSupplierType = false) => ({
   label: fuel.isLegacyRecord
-    ? content.formatApplicationDetailsLabel(fuel.legacy.applicationId)
+    ? content.formatApplicationDetailsLabel(fuel.legacy?.applicationId)
     : content.formatApplicationDetailsLabel(
         fuel.applicationId,
-        fuel.supplierType
+        showSupplierType ? fuel.supplierType : undefined
       ),
   href: `${buildRecordHref(fuel.id)}/application-details`,
   hiddenText: 'application details'
@@ -92,11 +92,11 @@ const actionHistoryLink = (fuel) => ({
 })
 
 // Rows share one order: fuel details, an optional extra link, application details and
-// (except for rejected records) action history.
+// (except for rejected records, which also show the supplier type) action history.
 const buildDetailLinks = (fuel, extraLinks, includeActionHistory = true) => [
   fuelDetailsLink(fuel),
   ...extraLinks,
-  applicationDetailsLink(fuel),
+  applicationDetailsLink(fuel, !includeActionHistory),
   ...(includeActionHistory ? [actionHistoryLink(fuel)] : [])
 ]
 
@@ -104,7 +104,7 @@ const buildDetailLinks = (fuel, extraLinks, includeActionHistory = true) => [
 export const buildLegacyDetailsRows = (fuel) =>
   buildDetailLinks(
     fuel,
-    fuel.legacy.comments.length > 0 ? [legacyCommentsLink(fuel)] : []
+    fuel.legacy?.comments?.length > 0 ? [legacyCommentsLink(fuel)] : []
   ).map(toDetailsRow)
 
 export const buildNonLegacyDetailsRows = (fuel) => {
