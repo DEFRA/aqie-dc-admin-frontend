@@ -75,6 +75,10 @@ export const fuelRecordContent = {
       actionHistory: 'Action history'
     },
 
+    legacyDetailsItems: {
+      legacyComments: 'Legacy comments'
+    },
+
     formatApplicationDetailsLabel: (applicationId, supplierType) => {
       const base = applicationId
         ? `Application ${formatApplicationId(applicationId)} details`

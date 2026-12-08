@@ -90,6 +90,29 @@ export const buildDetailsRows = (fuel) => {
   ].map(toDetailsRow)
 }
 
+export const buildLegacyDetailsRows = (fuel) => {
+  const hasLegacyComments = !!fuel.legacy?.comments?.length
+
+  const links = [fuelDetailsLink(fuel)]
+
+  if (hasLegacyComments) {
+    links.push({
+      label: content.legacyDetailsItems.legacyComments,
+      href: `${buildRecordHref(fuel.id)}/legacy-comments`
+    })
+  }
+
+  links.push({
+    label: content.formatApplicationDetailsLabel(fuel.legacy?.applicationId),
+    href: `${buildRecordHref(fuel.id)}/application-details`,
+    hiddenText: 'application details'
+  })
+
+  links.push(actionHistoryLink(fuel))
+
+  return links.map(toDetailsRow)
+}
+
 // Rejected (non-legacy) records: rejection details then the original application's
 // details. The backend reports whether test results were entered (hasTestResults).
 export const buildRejectedDetailsRows = (fuel) => [
@@ -172,9 +195,11 @@ export const buildFuelRecordViewModel = (data) => {
     ),
     publicListing: buildPublicListing(fuel),
     isRejected,
-    detailsRows: isRejected
-      ? buildRejectedDetailsRows(fuel)
-      : buildDetailsRows(fuel),
+    detailsRows: fuel.isLegacyRecord
+      ? buildLegacyDetailsRows(fuel)
+      : isRejected
+        ? buildRejectedDetailsRows(fuel)
+        : buildDetailsRows(fuel),
     actions: buildActions(fuel),
     breadcrumbs,
     backLink: { text: content.backLinkText, href: content.nav.fuelRecordsHref },
