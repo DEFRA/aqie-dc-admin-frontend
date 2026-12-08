@@ -28,6 +28,7 @@ import { approvalStatus } from './approval-status/index.js'
 import { applianceRecord } from './appliance-record/index.js'
 import { fuelRecord } from './fuel-record/index.js'
 import { fuelTestResults } from './fuel-record/test-results/index.js'
+import { fuelApplicationDetails } from './fuel-record/application-details/index.js'
 import { changeDisplayStatus } from './change-display-status/index.js'
 import { serveStaticFiles } from './common/helpers/serve-static-files.js'
 import { azureAuth } from './plugins/azure-auth.js'
@@ -91,6 +92,7 @@ export const router = {
         applianceRecord,
         fuelRecord,
         fuelTestResults,
+        fuelApplicationDetails,
         changeDisplayStatus,
         instructionManual,
         testReports,
