@@ -177,7 +177,9 @@ describe('fuel action history controller', () => {
     expect(getFuelActionHistory).toHaveBeenCalledWith('FUEL-123', 2)
     const view = h.view.mock.calls[0][1]
     expect(view.hasPagination).toBe(true)
-    expect(view.previous.href).toBe('/fuel-record/FUEL-123/action-history?page=1')
+    expect(view.previous.href).toBe(
+      '/fuel-record/FUEL-123/action-history?page=1'
+    )
     expect(view.next.href).toBe('/fuel-record/FUEL-123/action-history?page=3')
     expect(view.paginationItems).toHaveLength(3)
   })

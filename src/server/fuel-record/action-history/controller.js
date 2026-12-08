@@ -73,9 +73,7 @@ async function handleActionHistoryRequest(request, h) {
 
     return h.view(VIEW, buildViewModel(response.data, fuelId, pagination))
   } catch (error) {
-    logger.error(
-      `[actionHistory] failed to load ${fuelId}: ${error.message}`
-    )
+    logger.error(`[actionHistory] failed to load ${fuelId}: ${error.message}`)
     return renderError(h, error)
   }
 }
