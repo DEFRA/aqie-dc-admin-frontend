@@ -34,7 +34,7 @@ function buildViewModel(fuel, application, fuelId) {
     // Legacy: only fuel record data is available.
     summaryRows: fuel.isLegacyRecord
       ? buildLegacySummaryRows(fuel)
-      : buildSummaryRows(application),
+      : buildSummaryRows(fuel, application),
     backLink: { href: returnHref },
     returnHref,
     returnToRecord,

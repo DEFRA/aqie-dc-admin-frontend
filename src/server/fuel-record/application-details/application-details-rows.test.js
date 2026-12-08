@@ -4,9 +4,8 @@ import {
   buildLegacySummaryRows
 } from './application-details-rows.js'
 
-const baseApplication = {
-  id: 'app-uuid-123',
-  submittedAt: '2025-01-01T00:00:00.000Z',
+const baseFuel = {
+  id: 'FUEL-1',
   companyName: 'Andrew Coyle Coal Ltd',
   fullAddress: [
     '11 Carrakeel Drive',
@@ -30,21 +29,26 @@ const baseApplication = {
   supplierType: 'Manufacture'
 }
 
+const baseApplication = {
+  id: 'app-uuid-123',
+  submittedAt: '2025-01-01T00:00:00.000Z'
+}
+
 const valueFor = (rows, label) =>
   rows.find((row) => row.key.text === label)?.value
 
 describe('#buildSummaryRows', () => {
   test('returns 12 rows', () => {
-    expect(buildSummaryRows(baseApplication)).toHaveLength(12)
+    expect(buildSummaryRows(baseFuel, baseApplication)).toHaveLength(12)
   })
 
   test('formats submittedAt as "d MMMM yyyy"', () => {
-    const rows = buildSummaryRows(baseApplication)
+    const rows = buildSummaryRows(baseFuel, baseApplication)
     expect(valueFor(rows, 'Application date').text).toBe('1 January 2025')
   })
 
   test('shows "Not provided" when submittedAt is absent', () => {
-    const rows = buildSummaryRows({
+    const rows = buildSummaryRows(baseFuel, {
       ...baseApplication,
       submittedAt: undefined
     })
@@ -52,45 +56,48 @@ describe('#buildSummaryRows', () => {
   })
 
   test('renders company name', () => {
-    const rows = buildSummaryRows(baseApplication)
+    const rows = buildSummaryRows(baseFuel, baseApplication)
     expect(valueFor(rows, 'Company name').text).toBe('Andrew Coyle Coal Ltd')
   })
 
   test('shows "Not provided" when companyName is absent', () => {
-    const rows = buildSummaryRows({
-      ...baseApplication,
-      companyName: undefined
-    })
+    const rows = buildSummaryRows(
+      { ...baseFuel, companyName: undefined },
+      baseApplication
+    )
     expect(valueFor(rows, 'Company name').text).toBe('Not provided')
   })
 
   test('joins fullAddress lines with <br>', () => {
-    const rows = buildSummaryRows(baseApplication)
+    const rows = buildSummaryRows(baseFuel, baseApplication)
     expect(valueFor(rows, 'Company address').html).toBe(
       '11 Carrakeel Drive<br>Maydown<br>Derry/Londonderry<br>BT47 6UQ<br>United Kingdom'
     )
   })
 
   test('renders empty string when fullAddress is absent', () => {
-    const rows = buildSummaryRows({
-      ...baseApplication,
-      fullAddress: undefined
-    })
+    const rows = buildSummaryRows(
+      { ...baseFuel, fullAddress: undefined },
+      baseApplication
+    )
     expect(valueFor(rows, 'Company address').html).toBe('')
   })
 
   test('escapes HTML in address lines', () => {
-    const rows = buildSummaryRows({
-      ...baseApplication,
-      fullAddress: ['Smith & Sons', '<script>alert(1)</script>']
-    })
+    const rows = buildSummaryRows(
+      {
+        ...baseFuel,
+        fullAddress: ['Smith & Sons', '<script>alert(1)</script>']
+      },
+      baseApplication
+    )
     expect(valueFor(rows, 'Company address').html).toBe(
       'Smith &amp; Sons<br>&lt;script&gt;alert(1)&lt;/script&gt;'
     )
   })
 
   test('renders main contact fields', () => {
-    const rows = buildSummaryRows(baseApplication)
+    const rows = buildSummaryRows(baseFuel, baseApplication)
     expect(valueFor(rows, 'Main contact name').text).toBe('John Doe')
     expect(valueFor(rows, 'Main contact email').text).toBe(
       'john.doe@acoyle.co.uk'
@@ -104,10 +111,10 @@ describe('#buildSummaryRows', () => {
   })
 
   test('shows "Not provided" for all contact fields when companyContact is absent', () => {
-    const rows = buildSummaryRows({
-      ...baseApplication,
-      companyContact: undefined
-    })
+    const rows = buildSummaryRows(
+      { ...baseFuel, companyContact: undefined },
+      baseApplication
+    )
     expect(valueFor(rows, 'Main contact name').text).toBe('Not provided')
     expect(valueFor(rows, 'Main contact email').text).toBe('Not provided')
     expect(valueFor(rows, 'Main contact alternative email').text).toBe(
@@ -119,7 +126,7 @@ describe('#buildSummaryRows', () => {
   })
 
   test('renders responsible person fields', () => {
-    const rows = buildSummaryRows(baseApplication)
+    const rows = buildSummaryRows(baseFuel, baseApplication)
     expect(valueFor(rows, 'Responsible person').text).toBe('Fred Doe')
     expect(valueFor(rows, 'Responsible person email').text).toBe(
       'fred.doe@acoyle.co.uk'
@@ -127,10 +134,10 @@ describe('#buildSummaryRows', () => {
   })
 
   test('shows "Not provided" for responsible person when absent', () => {
-    const rows = buildSummaryRows({
-      ...baseApplication,
-      responsiblePerson: undefined
-    })
+    const rows = buildSummaryRows(
+      { ...baseFuel, responsiblePerson: undefined },
+      baseApplication
+    )
     expect(valueFor(rows, 'Responsible person').text).toBe('Not provided')
     expect(valueFor(rows, 'Responsible person email').text).toBe('Not provided')
   })
@@ -140,27 +147,27 @@ describe('#buildSummaryRows', () => {
     [false, 'No'],
     [undefined, 'Not provided']
   ])('renders hasCustomerComplaintsSystem=%s as "%s"', (value, expected) => {
-    const rows = buildSummaryRows({
-      ...baseApplication,
-      hasCustomerComplaintsSystem: value
-    })
+    const rows = buildSummaryRows(
+      { ...baseFuel, hasCustomerComplaintsSystem: value },
+      baseApplication
+    )
     expect(valueFor(rows, 'Customer complaints system in place?').text).toBe(
       expected
     )
   })
 
   test('renders fuelBagging as "How do they sell the fuel?"', () => {
-    const rows = buildSummaryRows(baseApplication)
+    const rows = buildSummaryRows(baseFuel, baseApplication)
     expect(valueFor(rows, 'How do they sell the fuel?').text).toBe(
       'Bagged at source'
     )
   })
 
   test('shows "Not provided" when fuelBagging is absent', () => {
-    const rows = buildSummaryRows({
-      ...baseApplication,
-      fuelBagging: undefined
-    })
+    const rows = buildSummaryRows(
+      { ...baseFuel, fuelBagging: undefined },
+      baseApplication
+    )
     expect(valueFor(rows, 'How do they sell the fuel?').text).toBe(
       'Not provided'
     )
@@ -171,7 +178,10 @@ describe('#buildSummaryRows', () => {
     ['Rebrand', 'Reseller'],
     [undefined, 'Not provided']
   ])('maps supplierType "%s" to "%s"', (supplierType, expected) => {
-    const rows = buildSummaryRows({ ...baseApplication, supplierType })
+    const rows = buildSummaryRows(
+      { ...baseFuel, supplierType },
+      baseApplication
+    )
     expect(valueFor(rows, 'Manufacturer or reseller?').text).toBe(expected)
   })
 })

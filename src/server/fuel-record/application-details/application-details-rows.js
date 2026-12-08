@@ -80,10 +80,12 @@ export function buildLegacySummaryRows(fuel) {
 }
 
 /**
- * Non-legacy records: all applicant fields come from the application document.
- * The fuel record is not needed here.
+ * Non-legacy records: application date comes from the application document;
+ * all other fields (company, contact, fuel-specific) live on the fuel record,
+ * mirroring the appliance-record pattern where entity data is on the record
+ * itself rather than the application document.
  */
-export function buildSummaryRows(application) {
+export function buildSummaryRows(fuel, application) {
   return [
     {
       key: { text: content.labels.applicationDate },
@@ -95,56 +97,50 @@ export function buildSummaryRows(application) {
     },
     {
       key: { text: content.labels.companyName },
-      value: { text: application.companyName ?? content.notProvided }
+      value: { text: fuel.companyName ?? content.notProvided }
     },
     {
       key: { text: content.labels.companyAddress },
-      value: { html: buildAddressHtml(application.fullAddress) }
+      value: { html: buildAddressHtml(fuel.fullAddress) }
     },
     {
       key: { text: content.labels.mainContactName },
-      value: { text: application.companyContact?.name ?? content.notProvided }
+      value: { text: fuel.companyContact?.name ?? content.notProvided }
     },
     {
       key: { text: content.labels.mainContactEmail },
-      value: { text: application.companyContact?.email ?? content.notProvided }
+      value: { text: fuel.companyContact?.email ?? content.notProvided }
     },
     {
       key: { text: content.labels.mainContactAlternativeEmail },
       value: {
-        text:
-          application.companyContact?.alternativeEmail ?? content.notProvided
+        text: fuel.companyContact?.alternativeEmail ?? content.notProvided
       }
     },
     {
       key: { text: content.labels.mainContactPhone },
-      value: { text: application.companyContact?.phone ?? content.notProvided }
+      value: { text: fuel.companyContact?.phone ?? content.notProvided }
     },
     {
       key: { text: content.labels.responsiblePerson },
-      value: {
-        text: application.responsiblePerson?.name ?? content.notProvided
-      }
+      value: { text: fuel.responsiblePerson?.name ?? content.notProvided }
     },
     {
       key: { text: content.labels.responsiblePersonEmail },
-      value: {
-        text: application.responsiblePerson?.email ?? content.notProvided
-      }
+      value: { text: fuel.responsiblePerson?.email ?? content.notProvided }
     },
     {
       key: { text: content.labels.customerComplaints },
-      value: { text: formatBoolean(application.hasCustomerComplaintsSystem) }
+      value: { text: formatBoolean(fuel.hasCustomerComplaintsSystem) }
     },
     {
       key: { text: content.labels.fuelSalesMethod },
-      value: { text: application.fuelBagging ?? content.notProvided }
+      value: { text: fuel.fuelBagging ?? content.notProvided }
     },
     {
       key: { text: content.labels.manufacturerOrReseller },
       value: {
-        text:
-          content.supplierTypes[application.supplierType] ?? content.notProvided
+        text: content.supplierTypes[fuel.supplierType] ?? content.notProvided
       }
     }
   ]

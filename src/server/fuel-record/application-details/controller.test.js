@@ -21,17 +21,13 @@ vi.mock('../../common/helpers/logging/logger.js', () => ({
   })
 }))
 
+// Company, contact and fuel-specific fields live on the fuel record, not the
+// application document — mirroring the appliance-record pattern.
 const baseFuel = {
   id: 'FUEL-1',
   name: 'Cosytherm Briquettes',
   applicationId: 'app-uuid-123',
-  isLegacyRecord: false
-}
-
-// All applicant fields come from the application document, not the fuel record.
-const baseApplication = {
-  id: 'app-uuid-123',
-  submittedAt: '2025-01-01T00:00:00.000Z',
+  isLegacyRecord: false,
   companyName: 'Andrew Coyle Coal Ltd',
   fullAddress: [
     '11 Carrakeel Drive',
@@ -53,6 +49,12 @@ const baseApplication = {
   hasCustomerComplaintsSystem: true,
   fuelBagging: 'Bagged at source',
   supplierType: 'Manufacture'
+}
+
+// Only the application date comes from the application document.
+const baseApplication = {
+  id: 'app-uuid-123',
+  submittedAt: '2025-01-01T00:00:00.000Z'
 }
 
 function toolkit() {
@@ -170,7 +172,7 @@ describe('#handleFuelApplicationDetailsRequest', () => {
     expect(viewModel.summaryRows).toHaveLength(12)
   })
 
-  test('reads all applicant fields from the application, not the fuel record', async () => {
+  test('reads company, contact and fuel-specific fields from the fuel record', async () => {
     getFuelDetailMock.mockResolvedValue({ data: baseFuel })
     getApplicationDetailsMock.mockResolvedValue({ data: baseApplication })
     const h = toolkit()
@@ -231,13 +233,13 @@ describe('#handleFuelApplicationDetailsRequest', () => {
   })
 
   test('escapes HTML in address lines', async () => {
-    getFuelDetailMock.mockResolvedValue({ data: baseFuel })
-    getApplicationDetailsMock.mockResolvedValue({
+    getFuelDetailMock.mockResolvedValue({
       data: {
-        ...baseApplication,
+        ...baseFuel,
         fullAddress: ['Smith & Sons', '<script>alert(1)</script>']
       }
     })
+    getApplicationDetailsMock.mockResolvedValue({ data: baseApplication })
     const h = toolkit()
 
     await handleFuelApplicationDetailsRequest(
