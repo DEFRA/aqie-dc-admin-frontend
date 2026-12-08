@@ -46,6 +46,7 @@ const backendFuel = (overrides) => ({
     canTogglePublicVisibility: true,
     isVisibleToPublic: true,
     isLegacyRecord: false,
+    legacy: { applicationId: null, comments: [] },
     ...overrides
   }
 })
@@ -93,7 +94,7 @@ describe('#fuelRecord controller', () => {
     )
     expect(result).not.toContain('Update')
     expect(result).toContain('Test results')
-    expect(result).toContain('Application 0307 details - Manufacturer')
+    expect(result).toContain('Application 0307 details')
     expect(result).toContain('href="/fuel-record/7756-0101/action-history"')
     expect(result).toContain('Return to fuel records')
     expect(result).toContain('href="/fuel-records"')
@@ -155,6 +156,35 @@ describe('#fuelRecord controller', () => {
     expect(result).toContain('govuk-caption-xl')
   })
 
+  test.each([
+    ['live', 'Live on public list'],
+    ['pending', 'Pending government approval'],
+    ['hidden', 'Hidden from public list']
+  ])(
+    'renders a %s legacy fuel with the legacy details section',
+    async (status, label) => {
+      getFuelRecordMock.mockResolvedValue(
+        backendFuel({
+          status,
+          applicationId: null,
+          isLegacyRecord: true,
+          legacy: { applicationId: 'CAA-EA-00000799', comments: ['Imported'] }
+        })
+      )
+
+      const { result } = await get()
+
+      expect(result).toContain(label)
+      expect(result).toContain('Legacy comments')
+      expect(result).toContain('href="/fuel-record/7756-0101/legacy-comments"')
+      expect(result).toContain('Application CAA-EA-00000799 details')
+      expect(result).not.toContain('details - Manufacturer')
+      expect(result).not.toContain('Test results')
+      expect(result).toContain('Action history')
+      expect(result).toContain('Certification status')
+    }
+  )
+
   test('AC5 renders a fuel hidden by HETAS with a make live button', async () => {
     getFuelRecordMock.mockResolvedValue(
       backendFuel({ status: 'hidden', isVisibleToPublic: false })
@@ -186,7 +216,7 @@ describe('#fuelRecord controller', () => {
     const { result } = await get()
 
     expect(result).toContain('Hidden from public list')
-    expect(result).toContain('Application 0248 details - Rebrander')
+    expect(result).toContain('Application 0248 details')
     expect(result).not.toContain('Test results')
     expect(result).not.toContain('Make fuel live on public list')
     expect(result).not.toContain('Hide fuel from public list')

@@ -69,14 +69,18 @@ export const fuelRecordContent = {
       rejected: { label: 'Rejected', tagClass: 'govuk-tag--red' }
     },
 
+    // Detail section items - references to related pages (new records)
     detailsItems: {
       fuelDetails: 'Fuel details',
       testResults: 'Test results',
       actionHistory: 'Action history'
     },
 
+    // Detail section items - references to related pages (legacy records)
     legacyDetailsItems: {
-      legacyComments: 'Legacy comments'
+      fuelDetails: 'Fuel details',
+      legacyComments: 'Legacy comments',
+      actionHistory: 'Action history'
     },
 
     formatApplicationDetailsLabel: (applicationId, supplierType) => {

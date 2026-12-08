@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import {
+  buildLegacyDetailsRows,
   buildRejectedDetailsRows,
   buildActions,
   buildCertificationTableRows,
   buildDetailsRows,
-  buildLegacyDetailsRows,
   buildFuelRecordViewModel,
   buildSubPageBreadcrumbs,
   normalizeFuelStatus
@@ -31,7 +31,7 @@ describe('#fuel-record-helpers', () => {
     )
   })
 
-  test('includes test results only for Manufacture fuels', () => {
+  test('includes test results only for non-legacy Manufacture fuels', () => {
     const manufacture = buildDetailsRows({
       id: 'F-1',
       supplierType: 'Manufacture',
@@ -46,12 +46,12 @@ describe('#fuel-record-helpers', () => {
     expect(manufacture.map((row) => row.key.text)).toEqual([
       'Fuel details',
       'Test results',
-      'Application 0307 details - Manufacturer',
+      'Application 0307 details',
       'Action history'
     ])
     expect(rebrand.map((row) => row.key.text)).toEqual([
       'Fuel details',
-      'Application 0304 details - Rebrander',
+      'Application 0304 details',
       'Action history'
     ])
     expect(manufacture[0].actions.items[0]).toEqual({
@@ -62,6 +62,41 @@ describe('#fuel-record-helpers', () => {
     expect(manufacture[2].actions.items[0].visuallyHiddenText).toBe(
       'application details'
     )
+  })
+
+  test('uses legacy.applicationId for the label on legacy fuel records', () => {
+    const rows = buildDetailsRows({
+      id: 'F-1',
+      isLegacyRecord: true,
+      legacy: { applicationId: 'CAA-EA-00001720' }
+    })
+
+    expect(rows.map((row) => row.key.text)).toEqual([
+      'Fuel details',
+      'Application CAA-EA-00001720 details',
+      'Action history'
+    ])
+  })
+
+  test('shows "Application details" label when legacy record has no applicationId', () => {
+    const rows = buildDetailsRows({
+      id: 'F-1',
+      isLegacyRecord: true,
+      legacy: {}
+    })
+
+    expect(rows.find((r) => r.key.text === 'Application details')).toBeDefined()
+  })
+
+  test('omits test results for legacy Manufacture fuels', () => {
+    const rows = buildDetailsRows({
+      id: 'F-1',
+      isLegacyRecord: true,
+      supplierType: 'Manufacture',
+      legacy: { applicationId: 'CAA-EA-00001720' }
+    })
+
+    expect(rows.map((r) => r.key.text)).not.toContain('Test results')
   })
 
   test.each([
@@ -136,6 +171,7 @@ describe('#fuel-record-helpers', () => {
   describe('legacy record details', () => {
     const legacyFuelBase = {
       id: 'FUEL-L1',
+      isLegacyRecord: true,
       legacy: {
         applicationId: '7756-0301',
         comments: ['First comment.', 'Second comment.']
@@ -243,6 +279,44 @@ describe('#fuel-record-helpers', () => {
 
       expect(rows.map((row) => row.key.text)).not.toContain('Test results')
       expect(rows.at(-1).key.text).toBe('Application 0302 details - Rebrander')
+    })
+  })
+
+  describe('legacy record details', () => {
+    const legacyFuel = {
+      id: 'FUEL-1',
+      applicationId: null,
+      supplierType: 'Manufacture',
+      isLegacyRecord: true,
+      legacy: { applicationId: 'CAA-EA-00000799', comments: ['Imported'] }
+    }
+
+    test.each(['Manufacture', 'Rebrand'])(
+      'lists fuel details, legacy comments, application and action history for a %s legacy fuel',
+      (supplierType) => {
+        const rows = buildDetailsRows({ ...legacyFuel, supplierType })
+
+        expect(rows.map((row) => row.key.text)).toEqual([
+          'Fuel details',
+          'Legacy comments',
+          'Application CAA-EA-00000799 details',
+          'Action history'
+        ])
+        expect(rows[1].actions.items[0]).toEqual({
+          href: '/fuel-record/FUEL-1/legacy-comments',
+          text: 'View',
+          visuallyHiddenText: 'legacy comments'
+        })
+      }
+    )
+
+    test('omits legacy comments when there are none', () => {
+      const rows = buildLegacyDetailsRows({
+        ...legacyFuel,
+        legacy: { applicationId: 'CAA-EA-00000799', comments: [] }
+      })
+
+      expect(rows.map((row) => row.key.text)).not.toContain('Legacy comments')
     })
   })
 })

@@ -55,8 +55,11 @@ const toDetailsRow = ({ label, href, hiddenText }) => ({
   }
 })
 
+const itemsFor = (fuel) =>
+  fuel.isLegacyRecord ? content.legacyDetailsItems : content.detailsItems
+
 const fuelDetailsLink = (fuel) => ({
-  label: content.detailsItems.fuelDetails,
+  label: itemsFor(fuel).fuelDetails,
   href: `${buildRecordHref(fuel.id)}/fuel-details`
 })
 
@@ -65,53 +68,58 @@ const testResultsLink = (fuel) => ({
   href: `${buildRecordHref(fuel.id)}/test-results`
 })
 
-const applicationDetailsLink = (fuel) => ({
-  label: content.formatApplicationDetailsLabel(
-    fuel.applicationId,
-    fuel.supplierType
-  ),
+const legacyCommentsLink = (fuel) => ({
+  label: content.legacyDetailsItems.legacyComments,
+  href: `${buildRecordHref(fuel.id)}/legacy-comments`
+})
+
+// Legacy records never went through the new application process, so (as for appliances)
+// they show the legacy application id, without the supplier type.
+const applicationDetailsLink = (fuel, showSupplierType = false) => ({
+  label: fuel.isLegacyRecord
+    ? content.formatApplicationDetailsLabel(fuel.legacy?.applicationId)
+    : content.formatApplicationDetailsLabel(
+        fuel.applicationId,
+        showSupplierType ? fuel.supplierType : undefined
+      ),
   href: `${buildRecordHref(fuel.id)}/application-details`,
   hiddenText: 'application details'
 })
 
 const actionHistoryLink = (fuel) => ({
-  label: content.detailsItems.actionHistory,
+  label: itemsFor(fuel).actionHistory,
   href: `${buildRecordHref(fuel.id)}/action-history`
 })
 
-export const buildDetailsRows = (fuel) => {
+// Rows share one order: fuel details, an optional extra link, application details and
+// (except for rejected records, which also show the supplier type) action history.
+const buildDetailLinks = (fuel, extraLinks, includeActionHistory = true) => [
+  fuelDetailsLink(fuel),
+  ...extraLinks,
+  applicationDetailsLink(fuel, !includeActionHistory),
+  ...(includeActionHistory ? [actionHistoryLink(fuel)] : [])
+]
+
+// Legacy records have no test results; legacy comments are shown only when there are some.
+export const buildLegacyDetailsRows = (fuel) =>
+  buildDetailLinks(
+    fuel,
+    fuel.legacy?.comments?.length > 0 ? [legacyCommentsLink(fuel)] : []
+  ).map(toDetailsRow)
+
+export const buildNonLegacyDetailsRows = (fuel) => {
   const isManufacturer = fuel.supplierType === content.supplierTypes.manufacture
 
-  return [
-    fuelDetailsLink(fuel),
-    ...(isManufacturer ? [testResultsLink(fuel)] : []),
-    applicationDetailsLink(fuel),
-    actionHistoryLink(fuel)
-  ].map(toDetailsRow)
+  return buildDetailLinks(
+    fuel,
+    isManufacturer ? [testResultsLink(fuel)] : []
+  ).map(toDetailsRow)
 }
 
-export const buildLegacyDetailsRows = (fuel) => {
-  const hasLegacyComments = !!fuel.legacy?.comments?.length
-
-  const links = [fuelDetailsLink(fuel)]
-
-  if (hasLegacyComments) {
-    links.push({
-      label: content.legacyDetailsItems.legacyComments,
-      href: `${buildRecordHref(fuel.id)}/legacy-comments`
-    })
-  }
-
-  links.push({
-    label: content.formatApplicationDetailsLabel(fuel.legacy?.applicationId),
-    href: `${buildRecordHref(fuel.id)}/application-details`,
-    hiddenText: 'application details'
-  })
-
-  links.push(actionHistoryLink(fuel))
-
-  return links.map(toDetailsRow)
-}
+export const buildDetailsRows = (fuel) =>
+  fuel.isLegacyRecord
+    ? buildLegacyDetailsRows(fuel)
+    : buildNonLegacyDetailsRows(fuel)
 
 // Rejected (non-legacy) records: rejection details then the original application's
 // details. The backend reports whether test results were entered (hasTestResults).
@@ -126,11 +134,11 @@ export const buildRejectedDetailsRows = (fuel) => [
     key: { text: content.rejected.rejectedBy },
     value: { text: fuel.technicalReview.reviewedBy.name }
   },
-  ...[
-    fuelDetailsLink(fuel),
-    ...(fuel.hasTestResults ? [testResultsLink(fuel)] : []),
-    applicationDetailsLink(fuel)
-  ].map(toDetailsRow)
+  ...buildDetailLinks(
+    fuel,
+    fuel.hasTestResults ? [testResultsLink(fuel)] : [],
+    false
+  ).map(toDetailsRow)
 ]
 
 export const buildPublicListing = (fuel) => {
@@ -195,11 +203,9 @@ export const buildFuelRecordViewModel = (data) => {
     ),
     publicListing: buildPublicListing(fuel),
     isRejected,
-    detailsRows: fuel.isLegacyRecord
-      ? buildLegacyDetailsRows(fuel)
-      : isRejected
-        ? buildRejectedDetailsRows(fuel)
-        : buildDetailsRows(fuel),
+    detailsRows: isRejected
+      ? buildRejectedDetailsRows(fuel)
+      : buildDetailsRows(fuel),
     actions: buildActions(fuel),
     breadcrumbs,
     backLink: { text: content.backLinkText, href: content.nav.fuelRecordsHref },
