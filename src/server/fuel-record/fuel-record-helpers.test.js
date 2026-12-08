@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
+  buildLegacyDetailsRows,
   buildRejectedDetailsRows,
   buildActions,
   buildCertificationTableRows,
@@ -207,6 +208,44 @@ describe('#fuel-record-helpers', () => {
 
       expect(rows.map((row) => row.key.text)).not.toContain('Test results')
       expect(rows.at(-1).key.text).toBe('Application 0302 details - Rebrander')
+    })
+  })
+
+  describe('legacy record details', () => {
+    const legacyFuel = {
+      id: 'FUEL-1',
+      applicationId: null,
+      supplierType: 'Manufacture',
+      isLegacyRecord: true,
+      legacy: { applicationId: 'CAA-EA-00000799', comments: ['Imported'] }
+    }
+
+    test.each(['Manufacture', 'Rebrand'])(
+      'lists fuel details, legacy comments, application and action history for a %s legacy fuel',
+      (supplierType) => {
+        const rows = buildDetailsRows({ ...legacyFuel, supplierType })
+
+        expect(rows.map((row) => row.key.text)).toEqual([
+          'Fuel details',
+          'Legacy comments',
+          'Application CAA-EA-00000799 details',
+          'Action history'
+        ])
+        expect(rows[1].actions.items[0]).toEqual({
+          href: '/fuel-record/FUEL-1/legacy-comments',
+          text: 'View',
+          visuallyHiddenText: 'legacy comments'
+        })
+      }
+    )
+
+    test('omits legacy comments when there are none', () => {
+      const rows = buildLegacyDetailsRows({
+        ...legacyFuel,
+        legacy: { applicationId: 'CAA-EA-00000799', comments: [] }
+      })
+
+      expect(rows.map((row) => row.key.text)).not.toContain('Legacy comments')
     })
   })
 })
