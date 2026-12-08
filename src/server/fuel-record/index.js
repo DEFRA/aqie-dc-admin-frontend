@@ -1,5 +1,6 @@
 import Joi from 'joi'
 import { fuelRecordController } from './controller.js'
+import { actionHistory } from './action-history/index.js'
 
 /**
  * Route: GET /fuel-record/{fuelId}
@@ -17,7 +18,9 @@ const fuelIdSchema = Joi.object({
 export const fuelRecord = {
   plugin: {
     name: 'fuelRecord',
-    register(server) {
+    async register(server) {
+      await server.register([actionHistory])
+
       server.route([
         {
           method: 'GET',
