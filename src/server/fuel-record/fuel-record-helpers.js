@@ -42,50 +42,73 @@ export const buildCertificationTableRows = (fuelId, certifications) =>
     ]
   })
 
-export const buildDetailsRows = (fuel) => {
-  const recordHref = buildRecordHref(fuel.id)
-  const details = [
-    {
-      label: content.detailsItems.fuelDetails,
-      href: `${recordHref}/fuel-details`
-    }
-  ]
-
-  if (fuel.supplierType === content.supplierTypes.manufacture) {
-    details.push({
-      label: content.detailsItems.testResults,
-      href: `${recordHref}/test-results`
-    })
+const toDetailsRow = ({ label, href, hiddenText }) => ({
+  key: { text: label },
+  actions: {
+    items: [
+      {
+        href,
+        text: content.actionText,
+        visuallyHiddenText: hiddenText ?? label.toLowerCase()
+      }
+    ]
   }
+})
 
-  details.push(
-    {
-      label: content.formatApplicationDetailsLabel(
-        fuel.applicationId,
-        fuel.supplierType
-      ),
-      href: `${recordHref}/application-details`,
-      hiddenText: 'application details'
-    },
-    {
-      label: content.detailsItems.actionHistory,
-      href: `${recordHref}/action-history`
-    }
-  )
+const fuelDetailsLink = (fuel) => ({
+  label: content.detailsItems.fuelDetails,
+  href: `${buildRecordHref(fuel.id)}/fuel-details`
+})
 
-  return details.map(({ label, href, hiddenText }) => ({
-    key: { text: label },
-    actions: {
-      items: [
-        {
-          href,
-          text: content.actionText,
-          visuallyHiddenText: hiddenText ?? label.toLowerCase()
-        }
-      ]
-    }
-  }))
+const testResultsLink = (fuel) => ({
+  label: content.detailsItems.testResults,
+  href: `${buildRecordHref(fuel.id)}/test-results`
+})
+
+const applicationDetailsLink = (fuel) => ({
+  label: content.formatApplicationDetailsLabel(
+    fuel.applicationId,
+    fuel.supplierType
+  ),
+  href: `${buildRecordHref(fuel.id)}/application-details`,
+  hiddenText: 'application details'
+})
+
+const actionHistoryLink = (fuel) => ({
+  label: content.detailsItems.actionHistory,
+  href: `${buildRecordHref(fuel.id)}/action-history`
+})
+
+export const buildDetailsRows = (fuel) => {
+  const isManufacturer = fuel.supplierType === content.supplierTypes.manufacture
+
+  return [
+    fuelDetailsLink(fuel),
+    ...(isManufacturer ? [testResultsLink(fuel)] : []),
+    applicationDetailsLink(fuel),
+    actionHistoryLink(fuel)
+  ].map(toDetailsRow)
 }
+
+// Rejected (non-legacy) records: rejection details then the original application's
+// details. The backend reports whether test results were entered (hasTestResults).
+export const buildRejectedDetailsRows = (fuel) => [
+  {
+    key: { text: content.rejected.dateRejected },
+    value: {
+      text: formatDate(fuel.technicalReview.reviewedAt, DATE_FORMAT)
+    }
+  },
+  {
+    key: { text: content.rejected.rejectedBy },
+    value: { text: fuel.technicalReview.reviewedBy.name }
+  },
+  ...[
+    fuelDetailsLink(fuel),
+    ...(fuel.hasTestResults ? [testResultsLink(fuel)] : []),
+    applicationDetailsLink(fuel)
+  ].map(toDetailsRow)
+]
 
 export const buildPublicListing = (fuel) => {
   const showLink = fuel.status === content.statusValues.live
@@ -129,6 +152,7 @@ export const buildFuelRecordViewModel = (data) => {
     name: data.name || content.defaultName,
     status: normalizeFuelStatus(data.status)
   }
+  const isRejected = fuel.status === content.statusValues.rejected
   const { breadcrumbs } = buildSubPageBreadcrumbs(
     fuel.name,
     buildRecordHref(fuel.id)
@@ -147,7 +171,10 @@ export const buildFuelRecordViewModel = (data) => {
       fuel.certifications
     ),
     publicListing: buildPublicListing(fuel),
-    detailsRows: buildDetailsRows(fuel),
+    isRejected,
+    detailsRows: isRejected
+      ? buildRejectedDetailsRows(fuel)
+      : buildDetailsRows(fuel),
     actions: buildActions(fuel),
     breadcrumbs,
     backLink: { text: content.backLinkText, href: content.nav.fuelRecordsHref },

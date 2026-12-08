@@ -17,6 +17,7 @@ import { fetchJson } from '../common/api/api.js'
  * @property {boolean} isVisibleToPublic
  * @property {boolean} isLegacyRecord
  * @property {Object|null} technicalReview
+ * @property {boolean} hasTestResults
  *
  * @typedef {{ success: true, data: AdminFuel }} AdminFuelSuccess
  * @typedef {{ success: false, message: string, notFound?: boolean }} AdminFuelFailure

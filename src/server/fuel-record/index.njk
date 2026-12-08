@@ -3,10 +3,19 @@
 {% block content %}
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+        {% if isRejected %}
+        <h1 class="govuk-heading-xl">
+            <span class="govuk-caption-xl">
+                <strong class="govuk-tag app-tag--nowrap {{ statusDisplay.tagClass }}">{{ statusDisplay.label }}</strong>
+            </span>
+            {{ fuel.name }}
+        </h1>
+        {% else %}
         <p class="govuk-body govuk-!-margin-bottom-2">
             <strong class="govuk-tag app-tag--nowrap {{ statusDisplay.tagClass }}">{{ statusDisplay.label }}</strong>
         </p>
         <h1 class="govuk-heading-xl">{{ fuel.name }}</h1>
+        {% endif %}
 
         {% if publicListing.showLink %}
         <div class="govuk-summary-card">
@@ -21,6 +30,8 @@
         </div>
         {% endif %}
 
+        {# Certification status is not shown for rejected fuels #}
+        {% if not isRejected %}
         <div class="govuk-summary-card">
             <div class="govuk-summary-card__title-wrapper">
                 <h2 class="govuk-summary-card__title">{{ certificationStatusTitle }}</h2>
@@ -37,13 +48,14 @@
                 }) }}
             </div>
         </div>
+        {% endif %}
 
         {{ govukSummaryList({
             card: { title: { text: detailsTitle } },
             rows: detailsRows
         }) }}
 
-        {% if actions.buttons.length > 0 %}
+        {% if actions.buttons.length > 0 and not isRejected %}
         <div class="govuk-button-group govuk-!-margin-top-7">
             {% for button in actions.buttons %}
             <a href="{{ button.href }}" role="button" draggable="false" class="{{ button.classes }}" data-module="govuk-button">
