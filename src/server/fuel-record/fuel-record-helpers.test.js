@@ -179,10 +179,10 @@ describe('#fuel-record-helpers', () => {
   describe('legacy record details', () => {
     const legacyFuel = {
       id: 'FUEL-1',
-      applicationId: 'CAA-EA-00000799',
+      applicationId: null,
       supplierType: 'Manufacture',
       isLegacyRecord: true,
-      hasLegacyComments: true
+      legacy: { applicationId: 'CAA-EA-00000799', comments: ['Imported'] }
     }
 
     test.each(['Manufacture', 'Rebrand'])(
@@ -207,7 +207,7 @@ describe('#fuel-record-helpers', () => {
     test('omits legacy comments when there are none', () => {
       const rows = buildLegacyDetailsRows({
         ...legacyFuel,
-        hasLegacyComments: false
+        legacy: { applicationId: 'CAA-EA-00000799', comments: [] }
       })
 
       expect(rows.map((row) => row.key.text)).not.toContain('Legacy comments')

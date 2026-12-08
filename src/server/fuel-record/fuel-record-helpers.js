@@ -70,12 +70,15 @@ const legacyCommentsLink = (fuel) => ({
   href: `${buildRecordHref(fuel.id)}/legacy-comments`
 })
 
-// Legacy records show the legacy application id only, without the supplier type.
+// Legacy records never went through the new application process, so (as for appliances)
+// they show the legacy application id, without the supplier type.
 const applicationDetailsLink = (fuel) => ({
-  label: content.formatApplicationDetailsLabel(
-    fuel.applicationId,
-    fuel.isLegacyRecord ? undefined : fuel.supplierType
-  ),
+  label: fuel.isLegacyRecord
+    ? content.formatApplicationDetailsLabel(fuel.legacy.applicationId)
+    : content.formatApplicationDetailsLabel(
+        fuel.applicationId,
+        fuel.supplierType
+      ),
   href: `${buildRecordHref(fuel.id)}/application-details`,
   hiddenText: 'application details'
 })
@@ -94,19 +97,14 @@ const buildDetailLinks = (fuel, extraLinks, includeActionHistory = true) => [
   ...(includeActionHistory ? [actionHistoryLink(fuel)] : [])
 ]
 
-// Legacy records have no test results; legacy comments are shown only when the backend
-// reports there are some (hasLegacyComments).
+// Legacy records have no test results; legacy comments are shown only when there are some.
 export const buildLegacyDetailsRows = (fuel) =>
   buildDetailLinks(
     fuel,
-    fuel.hasLegacyComments ? [legacyCommentsLink(fuel)] : []
+    fuel.legacy.comments.length > 0 ? [legacyCommentsLink(fuel)] : []
   ).map(toDetailsRow)
 
-export const buildDetailsRows = (fuel) => {
-  if (fuel.isLegacyRecord) {
-    return buildLegacyDetailsRows(fuel)
-  }
-
+export const buildNonLegacyDetailsRows = (fuel) => {
   const isManufacturer = fuel.supplierType === content.supplierTypes.manufacture
 
   return buildDetailLinks(
@@ -114,6 +112,11 @@ export const buildDetailsRows = (fuel) => {
     isManufacturer ? [testResultsLink(fuel)] : []
   ).map(toDetailsRow)
 }
+
+export const buildDetailsRows = (fuel) =>
+  fuel.isLegacyRecord
+    ? buildLegacyDetailsRows(fuel)
+    : buildNonLegacyDetailsRows(fuel)
 
 // Rejected (non-legacy) records: rejection details then the original application's
 // details. The backend reports whether test results were entered (hasTestResults).

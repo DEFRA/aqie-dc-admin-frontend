@@ -46,6 +46,7 @@ const backendFuel = (overrides) => ({
     canTogglePublicVisibility: true,
     isVisibleToPublic: true,
     isLegacyRecord: false,
+    legacy: { applicationId: null, comments: [] },
     ...overrides
   }
 })
@@ -165,9 +166,9 @@ describe('#fuelRecord controller', () => {
       getFuelRecordMock.mockResolvedValue(
         backendFuel({
           status,
-          applicationId: 'CAA-EA-00000799',
+          applicationId: null,
           isLegacyRecord: true,
-          hasLegacyComments: true
+          legacy: { applicationId: 'CAA-EA-00000799', comments: ['Imported'] }
         })
       )
 
