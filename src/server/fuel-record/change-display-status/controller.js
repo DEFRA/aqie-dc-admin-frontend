@@ -87,7 +87,7 @@ export const handlePostChangeDisplayStatusPage = async (request, h) => {
 
     if (isVisibleToPublic === undefined) {
       const error = {
-        message: content.errors.selectionRequired,
+        message: content.errors.selectionRequired(fuel.isVisibleToPublic),
         href: '#isVisibleToPublic'
       }
       return h

@@ -116,7 +116,7 @@ describe('fuel change display status controller', () => {
   })
 
   describe('POST', () => {
-    test('shows "Select yes or no" when nothing is selected', async () => {
+    test('shows the appear error when nothing is selected for a hidden fuel', async () => {
       getFuelRecord.mockResolvedValue(fuelResponse())
       const h = createH()
 
@@ -124,11 +124,23 @@ describe('fuel change display status controller', () => {
 
       const model = h.view.mock.calls[0][1]
       expect(model.error).toEqual({
-        message: 'Select yes or no',
+        message:
+          'Select yes if you want this fuel to appear in the public list',
         href: '#isVisibleToPublic'
       })
       expect(h.response.code).toHaveBeenCalledWith(400)
       expect(saveFuelVisibility).not.toHaveBeenCalled()
+    })
+
+    test('shows the hide error when nothing is selected for a live fuel', async () => {
+      getFuelRecord.mockResolvedValue(fuelResponse({ isVisibleToPublic: true }))
+      const h = createH()
+
+      await handlePostChangeDisplayStatusPage(request(), h)
+
+      expect(h.view.mock.calls[0][1].error.message).toBe(
+        'Select yes if you want this fuel to be hidden from the public list'
+      )
     })
 
     test('saves the change and returns to the record', async () => {

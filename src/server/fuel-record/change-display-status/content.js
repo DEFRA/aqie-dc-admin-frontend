@@ -14,7 +14,10 @@ export const changeDisplayStatusContent = {
       generic: 'Sorry, there is a problem with the service',
       notFound: 'Fuel record not found',
       summaryTitle: 'There is a problem',
-      selectionRequired: 'Select yes or no'
+      selectionRequired: (isVisibleToPublic) =>
+        isVisibleToPublic
+          ? 'Select yes if you want this fuel to be hidden from the public list'
+          : 'Select yes if you want this fuel to appear in the public list'
     },
     heading: (fuelName, isVisibleToPublic) =>
       isVisibleToPublic
