@@ -13,13 +13,9 @@ async function handleIncompleteApplicationReviewRequest(request, h) {
   const applicationTypeFromQuery = request.query && request.query.type
 
   try {
-    let applicationType = applicationTypeFromQuery
-
-    if (!applicationType) {
-      const response = await getApplicationWithTechStatus(applicationId)
-      const application = response.data
-      applicationType = application.type
-    }
+    const response = await getApplicationWithTechStatus(applicationId)
+    const application = response.data
+    const applicationType = applicationTypeFromQuery || application.type
 
     const pageContent =
       getIncompleteApplicationReviewPageContent(applicationType)
@@ -28,7 +24,7 @@ async function handleIncompleteApplicationReviewRequest(request, h) {
       pageTitle: pageContent.pageTitle,
       heading: pageContent.heading,
       applicationId,
-      introText: pageContent.introText,
+      introText: pageContent.getIntroText(application.outstandingItemCount),
       returnLinkText: pageContent.returnLinkText,
       returnLink: pageContent.getReturnLink(applicationId)
     })
