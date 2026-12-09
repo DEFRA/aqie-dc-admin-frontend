@@ -261,7 +261,10 @@ export const buildApplianceRecordData = (applianceId, data = {}) => {
     buttons,
     publicListingUrl: `${config
       .get('publicFrontend.url')
-      .replace(/\/$/, '')}/details/appliances/${encodeURIComponent(applianceId)}/en`,
+      .replace(
+        /\/$/,
+        ''
+      )}/details/appliances/${encodeURIComponent(applianceId)}/en`,
     hideFromPublicUrl: `/appliance-record/${encodeURIComponent(applianceId)}/change-display-status`,
     makePublicUrl: `/appliance-record/${encodeURIComponent(applianceId)}/change-display-status`,
     certifications,
