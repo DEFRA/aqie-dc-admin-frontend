@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { fetchJsonMock } = vi.hoisted(() => ({
   fetchJsonMock: vi.fn()
@@ -15,19 +15,19 @@ describe('#getApplianceRecords', () => {
     fetchJsonMock.mockReset()
     fetchJsonMock.mockResolvedValue({
       data: [],
-      pagination: { totalPages: 0, totalItems: 0 }
+      pagination: { page: 1, limit: 10, total: 0, totalPages: 0 }
     })
   })
 
-  test('sends page and limit without q when keywords is empty', async () => {
-    await getApplianceRecords({ keywords: '', page: 1, limit: 10 })
+  it('calls /admin/appliances with default pagination when no arguments are passed', async () => {
+    await getApplianceRecords()
 
     expect(fetchJsonMock).toHaveBeenCalledWith(
       '/admin/appliances?page=1&limit=10'
     )
   })
 
-  test('sends q param when keywords is provided', async () => {
+  it('includes keywords as q param in the query string', async () => {
     await getApplianceRecords({ keywords: 'boiler', page: 1, limit: 10 })
 
     expect(fetchJsonMock).toHaveBeenCalledWith(
@@ -35,19 +35,15 @@ describe('#getApplianceRecords', () => {
     )
   })
 
-  test('strips disallowed characters from keywords before sending', async () => {
-    await getApplianceRecords({
-      keywords: 'L/M 5kW',
-      page: 1,
-      limit: 10
-    })
+  it('strips disallowed characters such as forward slash from keywords', async () => {
+    await getApplianceRecords({ keywords: 'L/M 5kW', page: 1, limit: 10 })
 
     expect(fetchJsonMock).toHaveBeenCalledWith(
       '/admin/appliances?page=1&limit=10&q=L+M+5kW'
     )
   })
 
-  test('trims tab characters from keywords', async () => {
+  it('trims leading tab characters from keywords', async () => {
     await getApplianceRecords({
       keywords: '\tI Series 600',
       page: 1,
@@ -59,19 +55,23 @@ describe('#getApplianceRecords', () => {
     )
   })
 
-  test('collapses multiple whitespace into single space', async () => {
-    await getApplianceRecords({
-      keywords: 'heat  pump',
-      page: 1,
-      limit: 10
-    })
+  it('collapses multiple whitespace into a single space', async () => {
+    await getApplianceRecords({ keywords: 'heat  pump', page: 1, limit: 10 })
 
     expect(fetchJsonMock).toHaveBeenCalledWith(
       '/admin/appliances?page=1&limit=10&q=heat+pump'
     )
   })
 
-  test('sends status filter when filters are provided', async () => {
+  it('omits q when keywords sanitises to empty string', async () => {
+    await getApplianceRecords({ keywords: '///', page: 1, limit: 10 })
+
+    expect(fetchJsonMock).toHaveBeenCalledWith(
+      '/admin/appliances?page=1&limit=10'
+    )
+  })
+
+  it('includes status filter when filters are provided', async () => {
     await getApplianceRecords({
       keywords: '',
       page: 1,
@@ -81,14 +81,6 @@ describe('#getApplianceRecords', () => {
 
     expect(fetchJsonMock).toHaveBeenCalledWith(
       '/admin/appliances?page=1&limit=10&status=live%2Chidden'
-    )
-  })
-
-  test('omits q when keywords sanitises to empty', async () => {
-    await getApplianceRecords({ keywords: '///', page: 1, limit: 10 })
-
-    expect(fetchJsonMock).toHaveBeenCalledWith(
-      '/admin/appliances?page=1&limit=10'
     )
   })
 })
