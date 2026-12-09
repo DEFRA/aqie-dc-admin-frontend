@@ -40,6 +40,9 @@ describe('appliance record helpers', () => {
     expect(transformed.certifications[1].status).toBe('awaiting_decision')
     expect(transformed.certifications[2].status).toBe('uncertified')
     expect(transformed.details[3].label).toBe('Application 0042 details')
+    expect(transformed.publicListingUrl).toBe(
+      'http://localhost:3000/appliance-list/APP-123'
+    )
   })
 
   test('builds approval-status links that match the routed country slugs', () => {
