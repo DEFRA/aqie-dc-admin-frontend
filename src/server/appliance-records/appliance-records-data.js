@@ -13,7 +13,11 @@ export async function getApplianceRecords({
   query.set('page', String(page))
   query.set('limit', String(limit))
 
-  const trimmedKeywords = (keywords || '').trim()
+  const trimmedKeywords = (keywords || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9\s\-_.&']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
   if (trimmedKeywords) {
     query.set('q', trimmedKeywords)
   }
