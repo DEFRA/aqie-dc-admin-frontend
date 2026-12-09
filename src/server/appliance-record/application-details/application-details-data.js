@@ -10,5 +10,5 @@ export async function getApplicationDetails(applicationId) {
   return fetchJson(`/applications/${encodeURIComponent(applicationId)}`)
 }
 export async function getApplianceDetail(applianceId) {
-  return fetchJson(`/appliances/${encodeURIComponent(applianceId)}`)
+  return fetchJson(`/admin/appliances/${encodeURIComponent(applianceId)}`)
 }
