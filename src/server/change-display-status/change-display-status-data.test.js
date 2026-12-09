@@ -29,7 +29,7 @@ describe('change display status data', () => {
 
     const result = await getApplianceVisibilityState('APP-123')
 
-    expect(fetchJson).toHaveBeenCalledWith('/appliances/APP-123')
+    expect(fetchJson).toHaveBeenCalledWith('/admin/appliances/APP-123')
     expect(result.data.isVisibleToPublic).toBe(true)
   })
 
