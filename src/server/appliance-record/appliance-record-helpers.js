@@ -1,5 +1,6 @@
 import { applianceRecordContent } from './content.js'
 import { formatDate } from '../../config/nunjucks/filters/format-date.js'
+import { config } from '../../config/config.js'
 
 const content = applianceRecordContent.en
 
@@ -258,7 +259,12 @@ export const buildApplianceRecordData = (applianceId, data = {}) => {
     },
     canTogglePublicVisibility: data.canTogglePublicVisibility || false,
     buttons,
-    publicListingUrl: `/appliance-list/${encodeURIComponent(applianceId)}`,
+    publicListingUrl: `${config
+      .get('publicFrontend.url')
+      .replace(
+        /\/$/,
+        ''
+      )}/details/appliances/${encodeURIComponent(applianceId)}/en`,
     hideFromPublicUrl: `/appliance-record/${encodeURIComponent(applianceId)}/change-display-status`,
     makePublicUrl: `/appliance-record/${encodeURIComponent(applianceId)}/change-display-status`,
     certifications,
