@@ -8,34 +8,32 @@ vi.mock('../../common/api/api.js', () => ({
   fetchJson: fetchJsonMock
 }))
 
-const { getFuelTechnicalReview } = await import('./test-results-data.js')
+const { getFuelForTestResults } = await import('./test-results-data.js')
 
-describe('#getFuelTechnicalReview', () => {
+describe('#getFuelForTestResults', () => {
   beforeEach(() => fetchJsonMock.mockReset())
 
-  test('fetches from /fuels/{fuelId}/technical-review', async () => {
+  test('fetches from /admin/fuels/{fuelId}', async () => {
     fetchJsonMock.mockResolvedValue({ data: { name: 'Cosytherm Briquettes' } })
 
-    const result = await getFuelTechnicalReview('FUEL-1')
+    const result = await getFuelForTestResults('FUEL-1')
 
-    expect(fetchJsonMock).toHaveBeenCalledWith('/fuels/FUEL-1/technical-review')
+    expect(fetchJsonMock).toHaveBeenCalledWith('/admin/fuels/FUEL-1')
     expect(result.data.name).toBe('Cosytherm Briquettes')
   })
 
   test('encodes special characters in the fuelId', async () => {
     fetchJsonMock.mockResolvedValue({ data: {} })
 
-    await getFuelTechnicalReview('FUEL/1')
+    await getFuelForTestResults('FUEL/1')
 
-    expect(fetchJsonMock).toHaveBeenCalledWith(
-      '/fuels/FUEL%2F1/technical-review'
-    )
+    expect(fetchJsonMock).toHaveBeenCalledWith('/admin/fuels/FUEL%2F1')
   })
 
   test('propagates errors from fetchJson', async () => {
     fetchJsonMock.mockRejectedValueOnce(new Error('backend down'))
 
-    await expect(getFuelTechnicalReview('FUEL-1')).rejects.toThrow(
+    await expect(getFuelForTestResults('FUEL-1')).rejects.toThrow(
       'backend down'
     )
   })

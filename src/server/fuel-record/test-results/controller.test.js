@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { handleFuelTestResultsRequest, buildSummaryRows } from './controller.js'
 
-const { getFuelTechnicalReviewMock } = vi.hoisted(() => ({
-  getFuelTechnicalReviewMock: vi.fn()
+const { getFuelForTestResultsMock } = vi.hoisted(() => ({
+  getFuelForTestResultsMock: vi.fn()
 }))
 
 vi.mock('./test-results-data.js', () => ({
-  getFuelTechnicalReview: getFuelTechnicalReviewMock
+  getFuelForTestResults: getFuelForTestResultsMock
 }))
 
 vi.mock('../../common/helpers/logging/logger.js', () => ({
@@ -21,6 +21,7 @@ vi.mock('../../common/helpers/logging/logger.js', () => ({
 
 const baseFuel = {
   name: 'Cosytherm Briquettes',
+  hasTestResults: true,
   testResults: {
     smokeEmission: 3,
     sulphurContent: 2
@@ -31,15 +32,22 @@ function toolkit() {
   const code = vi.fn().mockReturnValue('rendered')
   return {
     view: vi.fn().mockReturnValue({ code }),
+    redirect: vi.fn().mockReturnValue('redirected'),
     code
   }
 }
 
 describe('#buildSummaryRows', () => {
-  test('formats smoke emission with "grams per hour" unit', () => {
+  test('formats smoke emission with "grams per hour" for plural values', () => {
     const rows = buildSummaryRows({ smokeEmission: 3, sulphurContent: 2 })
     const smoke = rows.find((r) => r.key.text === 'Smoke emission measurement')
     expect(smoke.value.text).toBe('3 grams per hour')
+  })
+
+  test('formats smoke emission with "gram per hour" for a value of 1', () => {
+    const rows = buildSummaryRows({ smokeEmission: 1, sulphurContent: 2 })
+    const smoke = rows.find((r) => r.key.text === 'Smoke emission measurement')
+    expect(smoke.value.text).toBe('1 gram per hour')
   })
 
   test('formats sulphur content with "% of total dry weight" unit', () => {
@@ -75,19 +83,19 @@ describe('#buildSummaryRows', () => {
 })
 
 describe('#handleFuelTestResultsRequest', () => {
-  beforeEach(() => getFuelTechnicalReviewMock.mockReset())
+  beforeEach(() => getFuelForTestResultsMock.mockReset())
 
   test('fetches the technical review by fuelId', async () => {
-    getFuelTechnicalReviewMock.mockResolvedValue({ data: baseFuel })
+    getFuelForTestResultsMock.mockResolvedValue({ data: baseFuel })
     const h = toolkit()
 
     await handleFuelTestResultsRequest({ params: { fuelId: 'FUEL-1' } }, h)
 
-    expect(getFuelTechnicalReviewMock).toHaveBeenCalledWith('FUEL-1')
+    expect(getFuelForTestResultsMock).toHaveBeenCalledWith('FUEL-1')
   })
 
   test('renders the view with correct page title and heading', async () => {
-    getFuelTechnicalReviewMock.mockResolvedValue({ data: baseFuel })
+    getFuelForTestResultsMock.mockResolvedValue({ data: baseFuel })
     const h = toolkit()
 
     await handleFuelTestResultsRequest({ params: { fuelId: 'FUEL-1' } }, h)
@@ -102,7 +110,7 @@ describe('#handleFuelTestResultsRequest', () => {
   })
 
   test('builds 2 summary rows from testResults', async () => {
-    getFuelTechnicalReviewMock.mockResolvedValue({ data: baseFuel })
+    getFuelForTestResultsMock.mockResolvedValue({ data: baseFuel })
     const h = toolkit()
 
     await handleFuelTestResultsRequest({ params: { fuelId: 'FUEL-1' } }, h)
@@ -114,7 +122,7 @@ describe('#handleFuelTestResultsRequest', () => {
   })
 
   test('sets back link and return href to the fuel record', async () => {
-    getFuelTechnicalReviewMock.mockResolvedValue({ data: baseFuel })
+    getFuelForTestResultsMock.mockResolvedValue({ data: baseFuel })
     const h = toolkit()
 
     await handleFuelTestResultsRequest({ params: { fuelId: 'FUEL-1' } }, h)
@@ -125,7 +133,7 @@ describe('#handleFuelTestResultsRequest', () => {
   })
 
   test('builds breadcrumbs with fuel name and record href', async () => {
-    getFuelTechnicalReviewMock.mockResolvedValue({ data: baseFuel })
+    getFuelForTestResultsMock.mockResolvedValue({ data: baseFuel })
     const h = toolkit()
 
     await handleFuelTestResultsRequest({ params: { fuelId: 'FUEL-1' } }, h)
@@ -138,8 +146,32 @@ describe('#handleFuelTestResultsRequest', () => {
     ])
   })
 
+  test('redirects to fuel record when hasTestResults is false', async () => {
+    getFuelForTestResultsMock.mockResolvedValue({
+      data: { ...baseFuel, hasTestResults: false }
+    })
+    const h = toolkit()
+
+    await handleFuelTestResultsRequest({ params: { fuelId: 'FUEL-1' } }, h)
+
+    expect(h.redirect).toHaveBeenCalledWith('/fuel-record/FUEL-1')
+    expect(h.view).not.toHaveBeenCalled()
+  })
+
+  test('redirects to fuel record when hasTestResults is absent', async () => {
+    getFuelForTestResultsMock.mockResolvedValue({
+      data: { ...baseFuel, hasTestResults: undefined }
+    })
+    const h = toolkit()
+
+    await handleFuelTestResultsRequest({ params: { fuelId: 'FUEL-1' } }, h)
+
+    expect(h.redirect).toHaveBeenCalledWith('/fuel-record/FUEL-1')
+    expect(h.view).not.toHaveBeenCalled()
+  })
+
   test('renders error page when technical review fetch fails', async () => {
-    getFuelTechnicalReviewMock.mockRejectedValueOnce(new Error('backend down'))
+    getFuelForTestResultsMock.mockRejectedValueOnce(new Error('backend down'))
     const h = toolkit()
 
     await handleFuelTestResultsRequest({ params: { fuelId: 'FUEL-1' } }, h)
@@ -148,5 +180,19 @@ describe('#handleFuelTestResultsRequest', () => {
       message: 'Sorry, there is a problem with the service'
     })
     expect(h.code).toHaveBeenCalledWith(statusCodes.internalServerError)
+  })
+
+  test('renders not found page when backend returns 404', async () => {
+    const notFoundError = new Error('not found')
+    notFoundError.status = statusCodes.notFound
+    getFuelForTestResultsMock.mockRejectedValueOnce(notFoundError)
+    const h = toolkit()
+
+    await handleFuelTestResultsRequest({ params: { fuelId: 'FUEL-1' } }, h)
+
+    expect(h.view).toHaveBeenCalledWith('error/index', {
+      message: 'Fuel test results not found'
+    })
+    expect(h.code).toHaveBeenCalledWith(statusCodes.notFound)
   })
 })

@@ -1,6 +1,6 @@
 import { fuelTestResultsContent } from './content.js'
 import { createLogger } from '../../common/helpers/logging/logger.js'
-import { getFuelTechnicalReview } from './test-results-data.js'
+import { getFuelForTestResults } from './test-results-data.js'
 import {
   buildSubPageBreadcrumbs,
   buildRecordHref
@@ -10,11 +10,18 @@ import { statusCodes } from '../../common/constants/status-codes.js'
 const logger = createLogger()
 const content = fuelTestResultsContent.en
 
+function resolveUnit(value, unit) {
+  if (typeof unit === 'object') {
+    return value === 1 ? unit.one : unit.other
+  }
+  return unit
+}
+
 function formatValue(value, unit) {
   if (value === null || value === undefined || value === '') {
     return content.notProvided
   }
-  return `${value} ${unit}`
+  return `${value} ${resolveUnit(value, unit)}`
 }
 
 export function buildSummaryRows(testResults) {
@@ -46,7 +53,11 @@ async function handleFuelTestResultsRequest(request, h) {
   const { fuelId } = request.params
 
   try {
-    const { data: fuel } = await getFuelTechnicalReview(fuelId)
+    const { data: fuel } = await getFuelForTestResults(fuelId)
+
+    if (!fuel.hasTestResults) {
+      return h.redirect(buildRecordHref(fuelId))
+    }
 
     return h.view(
       'fuel-record/test-results/index',
@@ -54,14 +65,17 @@ async function handleFuelTestResultsRequest(request, h) {
     )
   } catch (error) {
     logger.error(`[fuelTestResults] failed to load ${fuelId}: ${error.message}`)
+
+    if (error.status === statusCodes.notFound) {
+      return h
+        .view('error/index', { message: content.errors.notFound })
+        .code(statusCodes.notFound)
+    }
+
     return h
       .view('error/index', { message: content.errors.generic })
       .code(statusCodes.internalServerError)
   }
-}
-
-export const fuelTestResultsController = {
-  handler: handleFuelTestResultsRequest
 }
 
 export { handleFuelTestResultsRequest }

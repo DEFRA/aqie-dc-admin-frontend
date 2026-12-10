@@ -6,7 +6,7 @@ export const fuelTestResultsContent = {
       {
         name: 'smokeEmission',
         label: 'Smoke emission measurement',
-        unit: 'grams per hour'
+        unit: { one: 'gram per hour', other: 'grams per hour' }
       },
       {
         name: 'sulphurContent',
@@ -16,7 +16,8 @@ export const fuelTestResultsContent = {
     ],
     notProvided: 'Not provided',
     errors: {
-      generic: 'Sorry, there is a problem with the service'
+      generic: 'Sorry, there is a problem with the service',
+      notFound: 'Fuel test results not found'
     }
   }
 }

@@ -1,5 +1,5 @@
 import Joi from 'joi'
-import { fuelTestResultsController } from './controller.js'
+import { handleFuelTestResultsRequest } from './controller.js'
 
 const paramsSchema = Joi.object({
   fuelId: Joi.string()
@@ -18,7 +18,7 @@ export const fuelTestResults = {
         {
           method: 'GET',
           path: '/fuel-record/{fuelId}/test-results',
-          ...fuelTestResultsController,
+          handler: handleFuelTestResultsRequest,
           options: {
             validate: { params: paramsSchema }
           }
