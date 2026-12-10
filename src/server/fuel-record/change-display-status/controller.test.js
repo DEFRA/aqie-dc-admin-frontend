@@ -92,11 +92,9 @@ describe('fuel change display status controller', () => {
     })
 
     test('renders not found for a missing fuel', async () => {
-      getFuelRecord.mockResolvedValue({
-        success: false,
-        notFound: true,
-        message: 'not found'
-      })
+      const notFound = new Error('not found')
+      notFound.status = 404
+      getFuelRecord.mockRejectedValue(notFound)
       const h = createH()
 
       await handleGetChangeDisplayStatusPage(request(), h)
@@ -169,6 +167,21 @@ describe('fuel change display status controller', () => {
       )
 
       expect(saveFuelVisibility).not.toHaveBeenCalled()
+      expect(h.redirect).toHaveBeenCalledWith('/fuel-record/FUEL-1')
+    })
+
+    test('redirects to the record when the backend returns 409', async () => {
+      getFuelRecord.mockResolvedValue(fuelResponse())
+      const conflict = new Error('conflict')
+      conflict.status = 409
+      saveFuelVisibility.mockRejectedValue(conflict)
+      const h = createH()
+
+      await handlePostChangeDisplayStatusPage(
+        request({ isVisibleToPublic: 'true' }),
+        h
+      )
+
       expect(h.redirect).toHaveBeenCalledWith('/fuel-record/FUEL-1')
     })
 

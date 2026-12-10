@@ -45,25 +45,13 @@ const renderError = (h, error) => {
     .code(notFound ? statusCodes.notFound : statusCodes.internalServerError)
 }
 
-// Visibility can only change once the fuel is certified in at least one country.
-const loadTogglableFuel = async (fuelId) => {
-  const response = await getFuelRecord(fuelId)
-  if (!response.success) {
-    const error = new Error(response.message)
-    error.status = response.notFound
-      ? statusCodes.notFound
-      : statusCodes.internalServerError
-    throw error
-  }
-  return response.data.canTogglePublicVisibility ? response.data : null
-}
-
 export const handleGetChangeDisplayStatusPage = async (request, h) => {
   const { fuelId } = request.params
 
   try {
-    const fuel = await loadTogglableFuel(fuelId)
-    if (!fuel) {
+    const { data: fuel } = await getFuelRecord(fuelId)
+    // Visibility can only change once the fuel is certified in at least one country
+    if (!fuel.canTogglePublicVisibility) {
       return h.redirect(fuelRecordPath(fuelId))
     }
     return h.view('change-display-status/index', buildViewModel(fuelId, fuel))
@@ -80,8 +68,9 @@ export const handlePostChangeDisplayStatusPage = async (request, h) => {
   const { isVisibleToPublic } = request.payload
 
   try {
-    const fuel = await loadTogglableFuel(fuelId)
-    if (!fuel) {
+    const { data: fuel } = await getFuelRecord(fuelId)
+    // Visibility can only change once the fuel is certified in at least one country
+    if (!fuel.canTogglePublicVisibility) {
       return h.redirect(fuelRecordPath(fuelId))
     }
 
@@ -109,6 +98,10 @@ export const handlePostChangeDisplayStatusPage = async (request, h) => {
 
     return h.redirect(fuelRecordPath(fuelId))
   } catch (error) {
+    // Backend 409: the fuel stopped being accepted/certified since the page loaded
+    if (error.status === statusCodes.conflict) {
+      return h.redirect(fuelRecordPath(fuelId))
+    }
     logger.error(
       `[fuelChangeDisplayStatus.POST] Failed to change display status for ${fuelId} (status ${error.status ?? 'n/a'}): ${error.message}`
     )

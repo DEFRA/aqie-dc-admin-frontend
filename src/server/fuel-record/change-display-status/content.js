@@ -2,11 +2,14 @@
  * Content for the fuel public visibility confirmation page. The page template is shared
  * with the appliance flow (change-display-status/index.njk).
  */
+const YES = 'Yes'
+const NO = 'No'
+
 export const changeDisplayStatusContent = {
   en: {
     pageTitle: 'Change display status',
-    yes: 'Yes',
-    no: 'No',
+    yes: YES,
+    no: NO,
     confirm: 'Confirm',
     cancel: 'Cancel',
     defaultFuelName: 'fuel',
@@ -33,8 +36,8 @@ export const changeDisplayStatusContent = {
         : 'Should this fuel appear on the public list?',
     // Values are the resulting visibility: "Yes" always applies the change.
     visibilityItems: (isVisibleToPublic) => [
-      { value: String(!isVisibleToPublic), text: 'Yes' },
-      { value: String(isVisibleToPublic), text: 'No' }
+      { value: String(!isVisibleToPublic), text: YES },
+      { value: String(isVisibleToPublic), text: NO }
     ]
   }
 }
