@@ -54,23 +54,7 @@ async function handleModelNumberDecisionRequest(request, h) {
   const trimmed = modelNumberValue.trim()
 
   try {
-    if (!trimmed) {
-      const { data: appliance } = await getApplianceForModelNumber(applianceId)
-
-      return renderModelNumberPage(
-        h,
-        applianceId,
-        appliance,
-        modelNumberValue,
-        {
-          field: 'modelNumber',
-          message: content.errors.modelNumberRequired,
-          href: '#model-number'
-        }
-      ).code(statusCodes.badRequest)
-    }
-
-    await saveModelNumber(applianceId, trimmed)
+    await saveModelNumber(applianceId, trimmed || null)
 
     return h.redirect(detailsHref)
   } catch (error) {
