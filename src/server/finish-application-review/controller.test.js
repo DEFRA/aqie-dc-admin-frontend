@@ -130,11 +130,11 @@ describe('#Complete application appliances Controller', () => {
 
     expect(statusCode).toBe(statusCodes.ok)
     expect(result).not.toContain(applianceContent.unsuitableItemsHeading)
-    expect(result).toContain(applianceContent.unsuitableIntro)
+    expect(result).toContain(applianceContent.unsuitableIntro(1))
     expect(result).toContain('Rejected Stove')
     expect(result).toContain(applianceContent.contactApplicantText)
     expect(result).toContain(applianceContent.finishReviewButton)
-    expect(result).not.toContain(applianceContent.suitableIntro)
+    expect(result).not.toContain(applianceContent.suitableIntro(1))
   })
 
   test('renders the suitable appliance section without its heading when only accepted appliances exist', async () => {
@@ -155,11 +155,11 @@ describe('#Complete application appliances Controller', () => {
 
     expect(statusCode).toBe(statusCodes.ok)
     expect(result).not.toContain(applianceContent.suitableItemsHeading)
-    expect(result).toContain(applianceContent.suitableIntro)
+    expect(result).toContain(applianceContent.suitableIntro(1))
     expect(result).toContain('Accepted Stove')
-    expect(result).toContain(applianceContent.approvalIntro)
+    expect(result).toContain(applianceContent.approvalIntro(1))
     expect(result).toContain(applianceContent.submitForApprovalButton)
-    expect(result).not.toContain(applianceContent.unsuitableIntro)
+    expect(result).not.toContain(applianceContent.unsuitableIntro(1))
   })
 
   test('renders both sections with headings and only the submit for approval button when both accepted and rejected appliances exist', async () => {
@@ -187,6 +187,46 @@ describe('#Complete application appliances Controller', () => {
     expect(result).not.toContain(applianceContent.finishReviewButton)
   })
 
+  test('uses plural wording when several appliances are accepted', async () => {
+    getApplicationWithTechStatusMock.mockResolvedValue({
+      data: {
+        ...baseApplication,
+        linkedItems: {
+          accepted: [{ name: 'Model X' }, { name: 'Beta 2000' }],
+          rejected: []
+        }
+      }
+    })
+
+    const { result } = await server.inject({
+      method: 'GET',
+      url: '/review-appliance-application/app-1/finish-application-review'
+    })
+
+    expect(result).toContain(applianceContent.suitableIntro(2))
+    expect(result).toContain('the following appliances are considered')
+    expect(result).toContain('These appliances can now be submitted')
+  })
+
+  test('uses plural wording when several appliances are rejected', async () => {
+    getApplicationWithTechStatusMock.mockResolvedValue({
+      data: {
+        ...baseApplication,
+        linkedItems: {
+          accepted: [],
+          rejected: [{ name: 'Model X' }, { name: 'Beta 2000' }]
+        }
+      }
+    })
+
+    const { result } = await server.inject({
+      method: 'GET',
+      url: '/review-appliance-application/app-1/finish-application-review'
+    })
+
+    expect(result).toContain('the following appliances are not considered')
+  })
+
   test('renders fuel content and return link when application type is fuel', async () => {
     getApplicationWithTechStatusMock.mockResolvedValue({
       data: {
@@ -208,8 +248,8 @@ describe('#Complete application appliances Controller', () => {
     expect(result).toContain(
       'action="/review-fuel-application/app-1/finish-application-review"'
     )
-    expect(result).toContain(fuelContent.suitableIntro)
-    expect(result).toContain(fuelContent.approvalIntro)
+    expect(result).toContain(fuelContent.suitableIntro(1))
+    expect(result).toContain(fuelContent.approvalIntro(1))
     expect(result).toContain('Kings Starterlog')
     expect(result).toContain('href="/review-fuel-application/app-1"')
   })
