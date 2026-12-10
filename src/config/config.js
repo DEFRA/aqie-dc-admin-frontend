@@ -289,6 +289,14 @@ export const config = convict({
       env: 'BACKEND_URL'
     }
   },
+  publicFrontend: {
+    url: {
+      doc: 'Public appliance listing frontend URL',
+      format: 'url',
+      default: 'http://localhost:3000',
+      env: 'PUBLIC_FRONTEND_URL'
+    }
+  },
   cdpXApiKey: {
     doc: 'CDP X API Key',
     format: '*',
