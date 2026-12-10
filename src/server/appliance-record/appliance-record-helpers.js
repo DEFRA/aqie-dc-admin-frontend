@@ -3,6 +3,7 @@ import { formatDate } from '../../config/nunjucks/filters/format-date.js'
 import { config } from '../../config/config.js'
 
 const content = applianceRecordContent.en
+const DATE_FORMAT = 'd MMMM yyyy'
 
 // Backend returns appliance status as live | hidden | pending | rejected
 export const normalizeApplianceStatus = (status) =>
@@ -126,7 +127,7 @@ export const buildRejectedDetailsRows = (appliance) => {
     {
       key: { text: content.rejectedDetails.dateRejected },
       value: {
-        text: formatDate(appliance.technicalReview.reviewedAt, 'd MMMM yyyy')
+        text: formatDate(appliance.technicalReview.reviewedAt, DATE_FORMAT)
       }
     },
     {
@@ -201,7 +202,7 @@ export const buildApplianceRecordData = (applianceId, data = {}) => {
         country: countryName,
         status: certification.status || 'awaiting_decision',
         dateCertified: certification.lastCertifiedAt
-          ? formatDate(certification.lastCertifiedAt, 'dd/MM/yyyy')
+          ? formatDate(certification.lastCertifiedAt, DATE_FORMAT)
           : null,
         changeUrl: `${encodeURIComponent(applianceId)}/approval-status-${countrySlug}`
       }
