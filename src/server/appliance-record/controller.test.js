@@ -61,7 +61,7 @@ const mockApplianceRecord = {
       showPublicListing: true,
       hideFromPublic: true
     },
-    publicListingUrl: '/appliance-list/APP-123',
+    publicListingUrl: 'http://localhost:3000/details/appliances/APP-123/en',
     hideFromPublicUrl: '/appliance-record/APP-123/change-display-status',
     makePublicUrl: '/appliance-record/APP-123/change-display-status',
     certifications: [
@@ -324,7 +324,9 @@ describe('applianceRecord controller', () => {
 
       const callArgs = h.view.mock.calls[0][1]
       expect(callArgs.publicListing.showLink).toBe(true)
-      expect(callArgs.publicListing.url).toBe('/appliance-list/APP-123')
+      expect(callArgs.publicListing.url).toBe(
+        'http://localhost:3000/details/appliances/APP-123/en'
+      )
       expect(callArgs.publicListing.linkText).toBe('View public listing')
       expect(callArgs.actions.buttons).toHaveLength(1)
       expect(callArgs.actions.buttons[0].text).toBe(
