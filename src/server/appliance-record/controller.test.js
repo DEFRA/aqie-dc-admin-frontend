@@ -61,8 +61,7 @@ const mockApplianceRecord = {
       showPublicListing: true,
       hideFromPublic: true
     },
-    publicListingUrl:
-      'http://localhost:3000/details/appliances/APP-123/en',
+    publicListingUrl: 'http://localhost:3000/details/appliances/APP-123/en',
     hideFromPublicUrl: '/appliance-record/APP-123/change-display-status',
     makePublicUrl: '/appliance-record/APP-123/change-display-status',
     certifications: [
