@@ -68,7 +68,7 @@ const mockApplianceRecord = {
       {
         country: 'England',
         status: 'certified',
-        dateCertified: '01/10/2026',
+        dateCertified: '1 October 2026',
         changeUrl: 'APP-123/approval-status-england'
       },
       {
@@ -86,7 +86,7 @@ const mockApplianceRecord = {
       {
         country: 'Northern Ireland',
         status: 'awaiting_decision',
-        dateCertified: '04/10/2026',
+        dateCertified: '4 October 2026',
         changeUrl: 'APP-123/approval-status-northern-ireland'
       }
     ],
@@ -192,7 +192,7 @@ describe('applianceRecord controller', () => {
       expect(callArgs.certificationTableRows[0][0].text).toBe('England')
       expect(callArgs.certificationTableRows[0][1].html).toContain('govuk-tag')
       expect(callArgs.certificationTableRows[0][1].html).toContain('Certified')
-      expect(callArgs.certificationTableRows[0][2].text).toBe('01/10/2026')
+      expect(callArgs.certificationTableRows[0][2].text).toBe('1 October 2026')
     })
 
     test('passes appliance certifications with change links', async () => {
