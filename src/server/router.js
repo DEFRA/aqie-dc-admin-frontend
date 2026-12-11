@@ -52,6 +52,7 @@ import { sulphurContent } from './sulphur-content/index.js'
 import { manufacturingProcess } from './manufacturing-process/index.js'
 import { qualityControl } from './quality-control/index.js'
 import { fuelRecords } from './fuel-records/index.js'
+import { fuelLegacyComments } from './fuel-record/legacy-comments/index.js'
 
 export const router = {
   plugin: {
@@ -113,7 +114,8 @@ export const router = {
         sulphurContent,
         manufacturingProcess,
         qualityControl,
-        fuelRecords
+        fuelRecords,
+        fuelLegacyComments
       ])
 
       // Static assets

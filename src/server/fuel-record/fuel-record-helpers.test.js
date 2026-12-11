@@ -168,6 +168,77 @@ describe('#fuel-record-helpers', () => {
     })
   })
 
+  describe('legacy record details', () => {
+    const legacyFuelBase = {
+      id: 'FUEL-L1',
+      isLegacyRecord: true,
+      legacy: {
+        applicationId: '7756-0301',
+        comments: ['First comment.', 'Second comment.']
+      }
+    }
+
+    test('includes fuel details, legacy comments, application details, and action history when comments exist', () => {
+      const rows = buildLegacyDetailsRows(legacyFuelBase)
+
+      expect(rows.map((row) => row.key.text)).toEqual([
+        'Fuel details',
+        'Legacy comments',
+        'Application 0301 details',
+        'Action history'
+      ])
+    })
+
+    test('omits the legacy comments row when there are no comments', () => {
+      const rows = buildLegacyDetailsRows({
+        ...legacyFuelBase,
+        legacy: { applicationId: '7756-0301', comments: [] }
+      })
+
+      expect(rows.map((row) => row.key.text)).toEqual([
+        'Fuel details',
+        'Application 0301 details',
+        'Action history'
+      ])
+    })
+
+    test('omits the legacy comments row when comments field is absent', () => {
+      const rows = buildLegacyDetailsRows({
+        id: 'FUEL-L1',
+        legacy: { applicationId: '7756-0301' }
+      })
+
+      expect(rows.map((row) => row.key.text)).not.toContain('Legacy comments')
+    })
+
+    test('legacy comments row links to the legacy-comments sub-page', () => {
+      const rows = buildLegacyDetailsRows(legacyFuelBase)
+      const commentsRow = rows.find((row) => row.key.text === 'Legacy comments')
+
+      expect(commentsRow.actions.items[0].href).toBe(
+        '/fuel-record/FUEL-L1/legacy-comments'
+      )
+    })
+
+    test('buildFuelRecordViewModel uses legacy details rows for legacy records', () => {
+      const viewModel = buildFuelRecordViewModel({
+        id: 'FUEL-L1',
+        name: 'Welsh Globrite',
+        status: 'live',
+        isLegacyRecord: true,
+        legacy: { applicationId: '7756-0301', comments: ['A comment.'] },
+        certifications
+      })
+
+      expect(viewModel.detailsRows.map((row) => row.key.text)).toEqual([
+        'Fuel details',
+        'Legacy comments',
+        'Application 0301 details',
+        'Action history'
+      ])
+    })
+  })
+
   describe('rejected record details', () => {
     const rejectedFuel = {
       id: '0302',
