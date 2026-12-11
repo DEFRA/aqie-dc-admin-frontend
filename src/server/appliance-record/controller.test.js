@@ -61,14 +61,14 @@ const mockApplianceRecord = {
       showPublicListing: true,
       hideFromPublic: true
     },
-    publicListingUrl: '/appliance-list/APP-123',
+    publicListingUrl: 'http://localhost:3000/details/appliances/APP-123/en',
     hideFromPublicUrl: '/appliance-record/APP-123/change-display-status',
     makePublicUrl: '/appliance-record/APP-123/change-display-status',
     certifications: [
       {
         country: 'England',
         status: 'certified',
-        dateCertified: '01/10/2026',
+        dateCertified: '1 October 2026',
         changeUrl: 'APP-123/approval-status-england'
       },
       {
@@ -86,7 +86,7 @@ const mockApplianceRecord = {
       {
         country: 'Northern Ireland',
         status: 'awaiting_decision',
-        dateCertified: '04/10/2026',
+        dateCertified: '4 October 2026',
         changeUrl: 'APP-123/approval-status-northern-ireland'
       }
     ],
@@ -192,7 +192,7 @@ describe('applianceRecord controller', () => {
       expect(callArgs.certificationTableRows[0][0].text).toBe('England')
       expect(callArgs.certificationTableRows[0][1].html).toContain('govuk-tag')
       expect(callArgs.certificationTableRows[0][1].html).toContain('Certified')
-      expect(callArgs.certificationTableRows[0][2].text).toBe('01/10/2026')
+      expect(callArgs.certificationTableRows[0][2].text).toBe('1 October 2026')
     })
 
     test('passes appliance certifications with change links', async () => {
@@ -324,7 +324,9 @@ describe('applianceRecord controller', () => {
 
       const callArgs = h.view.mock.calls[0][1]
       expect(callArgs.publicListing.showLink).toBe(true)
-      expect(callArgs.publicListing.url).toBe('/appliance-list/APP-123')
+      expect(callArgs.publicListing.url).toBe(
+        'http://localhost:3000/details/appliances/APP-123/en'
+      )
       expect(callArgs.publicListing.linkText).toBe('View public listing')
       expect(callArgs.actions.buttons).toHaveLength(1)
       expect(callArgs.actions.buttons[0].text).toBe(
