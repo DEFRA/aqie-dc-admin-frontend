@@ -25,6 +25,9 @@ describe('#Incomplete application review Controller', () => {
 
   beforeEach(() => {
     getApplicationWithTechStatusMock.mockReset()
+    getApplicationWithTechStatusMock.mockResolvedValue({
+      data: { id: 'app-1', type: 'appliance', outstandingItemCount: 1 }
+    })
   })
 
   test('renders the incomplete appliance application page', async () => {
@@ -40,10 +43,28 @@ describe('#Incomplete application review Controller', () => {
     )
     expect(result).toContain('href="/review-appliance-application/app-1"')
     expect(result).toContain('Return to application review')
-    expect(getApplicationWithTechStatusMock).not.toHaveBeenCalled()
+    expect(getApplicationWithTechStatusMock).toHaveBeenCalledWith('app-1')
+  })
+
+  test('uses plural wording when several appliances are undecided', async () => {
+    getApplicationWithTechStatusMock.mockResolvedValue({
+      data: { id: 'app-1', type: 'appliance', outstandingItemCount: 2 }
+    })
+
+    const { result } = await server.inject({
+      method: 'GET',
+      url: '/review-appliance-application/app-1/incomplete-application-review?type=appliance'
+    })
+
+    expect(result).toContain(
+      'You must make a final decision on the appliances before completing your review.'
+    )
   })
 
   test('renders the incomplete fuel application page', async () => {
+    getApplicationWithTechStatusMock.mockResolvedValue({
+      data: { id: 'app-1', type: 'fuel', outstandingItemCount: 1 }
+    })
     const { result, statusCode } = await server.inject({
       method: 'GET',
       url: '/review-appliance-application/app-1/incomplete-application-review?type=fuel'
@@ -56,12 +77,11 @@ describe('#Incomplete application review Controller', () => {
     )
     expect(result).toContain('href="/review-fuel-application/app-1"')
     expect(result).toContain('Return to fuel review')
-    expect(getApplicationWithTechStatusMock).not.toHaveBeenCalled()
   })
 
-  test('falls back to backend lookup when type query is not provided', async () => {
+  test('falls back to the backend type when type query is not provided', async () => {
     getApplicationWithTechStatusMock.mockResolvedValue({
-      data: { id: 'app-1', type: 'fuel' }
+      data: { id: 'app-1', type: 'fuel', outstandingItemCount: 1 }
     })
 
     const { statusCode } = await server.inject({
@@ -90,6 +110,9 @@ describe('#Incomplete application review Controller', () => {
 describe('#handleIncompleteApplicationReviewRequest (unit)', () => {
   beforeEach(() => {
     getApplicationWithTechStatusMock.mockReset()
+    getApplicationWithTechStatusMock.mockResolvedValue({
+      data: { id: 'app-1', type: 'appliance', outstandingItemCount: 1 }
+    })
   })
 
   test('renders the incomplete appliance view using the query type', async () => {
@@ -114,7 +137,7 @@ describe('#handleIncompleteApplicationReviewRequest (unit)', () => {
       })
     )
 
-    expect(getApplicationWithTechStatusMock).not.toHaveBeenCalled()
+    expect(getApplicationWithTechStatusMock).toHaveBeenCalledWith('app-1')
   })
 
   test('renders the generic error page when application type lookup fails', async () => {

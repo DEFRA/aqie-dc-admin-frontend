@@ -1,3 +1,6 @@
+const tooMany = (count) =>
+  `${count} ${count === 1 ? 'character' : 'characters'} too many`
+
 export const variantApplianceContent = {
   en: {
     heading: (modelName) =>
@@ -10,15 +13,14 @@ export const variantApplianceContent = {
     detailsLabel: 'Details of the certified variant',
     characterCount: {
       limit: 1000,
-      limitExceeded: (count) =>
-        `You have ${count} ${count === 1 ? 'character' : 'characters'} too many`,
+      limitExceeded: (count) => `You have ${tooMany(count)}`,
       empty: 'Enter details of the certified variant appliance'
     },
     errors: {
       summaryTitle: 'There is a problem',
       detailsRequired: 'Enter details of the certified variant appliance',
       detailsMaxLength: (charsOver) =>
-        `Details must be 1000 characters or less (${charsOver} characters too many)`,
+        `Details must be 1000 characters or less (${tooMany(charsOver)})`,
       generic: 'Sorry, there is a problem with the service'
     }
   }

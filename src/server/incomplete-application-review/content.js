@@ -1,14 +1,15 @@
+const decisionText = (noun, count) =>
+  `You must make a final decision on the ${count === 1 ? noun : `${noun}s`} before completing your review.`
+
 const journeys = {
   appliance: {
-    introText:
-      'You must make a final decision on the appliance before completing your review.',
+    getIntroText: (count) => decisionText('appliance', count),
     returnLinkText: 'Return to application review',
     getReturnLink: (applicationId) =>
       `/review-appliance-application/${applicationId}`
   },
   fuel: {
-    introText:
-      'You must make a final decision on the fuel before completing your review.',
+    getIntroText: (count) => decisionText('fuel', count),
     returnLinkText: 'Return to fuel review',
     getReturnLink: (applicationId) =>
       `/review-fuel-application/${applicationId}`
