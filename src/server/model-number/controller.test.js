@@ -94,8 +94,8 @@ describe('#handleModelNumberDecisionRequest', () => {
     )
   })
 
-  test('re-renders with validation error when model number is empty', async () => {
-    getApplianceForModelNumberMock.mockResolvedValue({ data: appliance })
+  test('saves null and redirects when model number is cleared', async () => {
+    saveModelNumberMock.mockResolvedValue({ success: true })
     const h = toolkit()
 
     await handleModelNumberDecisionRequest(
@@ -106,19 +106,10 @@ describe('#handleModelNumberDecisionRequest', () => {
       h
     )
 
-    expect(saveModelNumberMock).not.toHaveBeenCalled()
-    expect(h.view).toHaveBeenCalledTimes(1)
-    expect(h.view.mock.calls[0][0]).toBe('model-number/index')
-    expect(h.view.mock.calls[0][1]).toMatchObject({
-      pageTitle: 'Error: What is the model number?',
-      error: {
-        field: 'modelNumber',
-        message: 'Enter the model number',
-        href: '#model-number'
-      },
-      formValue: '   '
-    })
-    expect(h.code).toHaveBeenCalledWith(statusCodes.badRequest)
+    expect(saveModelNumberMock).toHaveBeenCalledWith('APP-1', null)
+    expect(h.redirect).toHaveBeenCalledWith(
+      '/review-appliance/APP-1/appliance-details'
+    )
   })
 
   test('sets the cancel link back to the appliance details page', async () => {
