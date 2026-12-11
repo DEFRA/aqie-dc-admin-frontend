@@ -20,4 +20,10 @@ describe('#config', () => {
       )
     })
   })
+
+  describe('public frontend', () => {
+    test('Should default the public frontend URL to localhost', () => {
+      expect(config.default('publicFrontend.url')).toBe('http://localhost:3000')
+    })
+  })
 })
