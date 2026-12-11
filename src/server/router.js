@@ -27,6 +27,7 @@ import { variantAppliance } from './variant-appliance/index.js'
 import { approvalStatus } from './approval-status/index.js'
 import { applianceRecord } from './appliance-record/index.js'
 import { fuelRecord } from './fuel-record/index.js'
+import { fuelTestResults } from './fuel-record/test-results/index.js'
 import { fuelApplicationDetails } from './fuel-record/application-details/index.js'
 import { changeDisplayStatus } from './change-display-status/index.js'
 import { serveStaticFiles } from './common/helpers/serve-static-files.js'
@@ -51,6 +52,7 @@ import { sulphurContent } from './sulphur-content/index.js'
 import { manufacturingProcess } from './manufacturing-process/index.js'
 import { qualityControl } from './quality-control/index.js'
 import { fuelRecords } from './fuel-records/index.js'
+import { fuelLegacyComments } from './fuel-record/legacy-comments/index.js'
 
 export const router = {
   plugin: {
@@ -90,6 +92,7 @@ export const router = {
         additionalConditions,
         applianceRecord,
         fuelRecord,
+        fuelTestResults,
         fuelApplicationDetails,
         changeDisplayStatus,
         instructionManual,
@@ -111,7 +114,8 @@ export const router = {
         sulphurContent,
         manufacturingProcess,
         qualityControl,
-        fuelRecords
+        fuelRecords,
+        fuelLegacyComments
       ])
 
       // Static assets
