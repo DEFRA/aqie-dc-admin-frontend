@@ -42,12 +42,12 @@ describe('#getApplicationDetails', () => {
 describe('#getApplianceDetail', () => {
   beforeEach(() => fetchJsonMock.mockReset())
 
-  test('fetches from /appliances/{applianceId}', async () => {
+  test('fetches from /admin/appliances/{applianceId}', async () => {
     fetchJsonMock.mockResolvedValue({ data: { id: 'APP-1' } })
 
     const result = await getApplianceDetail('APP-1')
 
-    expect(fetchJsonMock).toHaveBeenCalledWith('/appliances/APP-1')
+    expect(fetchJsonMock).toHaveBeenCalledWith('/admin/appliances/APP-1')
     expect(result.data.id).toBe('APP-1')
   })
 
@@ -56,7 +56,7 @@ describe('#getApplianceDetail', () => {
 
     await getApplianceDetail('APP/1')
 
-    expect(fetchJsonMock).toHaveBeenCalledWith('/appliances/APP%2F1')
+    expect(fetchJsonMock).toHaveBeenCalledWith('/admin/appliances/APP%2F1')
   })
 
   test('propagates errors from fetchJson', async () => {

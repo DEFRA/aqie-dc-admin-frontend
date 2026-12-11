@@ -6,5 +6,5 @@ import { fetchJson } from '../../common/api/api.js'
  * including isLegacyRecord, certifications, and all technical fields.
  */
 export async function getApplianceDetail(applianceId) {
-  return fetchJson(`/appliances/${encodeURIComponent(applianceId)}`)
+  return fetchJson(`/admin/appliances/${encodeURIComponent(applianceId)}`)
 }
