@@ -7,6 +7,6 @@ export function getApplianceForMultifuel(applianceId) {
 
 export function saveMultifuelAppliance(applianceId, multifuelAppliance) {
   return patchJson(`/appliances/${encodeURIComponent(applianceId)}`, {
-    multifuelAppliance
+    isMultifuelAppliance: multifuelAppliance
   })
 }
