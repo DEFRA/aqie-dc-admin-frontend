@@ -40,6 +40,9 @@ describe('appliance record helpers', () => {
     expect(transformed.certifications[1].status).toBe('awaiting_decision')
     expect(transformed.certifications[2].status).toBe('uncertified')
     expect(transformed.details[3].label).toBe('Application 0042 details')
+    expect(transformed.publicListingUrl).toBe(
+      'http://localhost:3000/details/appliances/APP-123/en'
+    )
   })
 
   test('builds approval-status links that match the routed country slugs', () => {
@@ -56,14 +59,14 @@ describe('appliance record helpers', () => {
   test('builds the public listing and action state for each appliance status', () => {
     const liveAppliance = {
       applianceStatus: 'live',
-      publicListingUrl: '/appliance-list/APP-123',
+      publicListingUrl: 'http://localhost:3000/details/appliances/APP-123/en',
       hideFromPublicUrl: '/appliance-record/APP-123/change-display-status',
       buttons: { hideFromPublic: true }
     }
 
     expect(buildPublicListing(liveAppliance)).toEqual({
       showLink: true,
-      url: '/appliance-list/APP-123',
+      url: 'http://localhost:3000/details/appliances/APP-123/en',
       linkText: 'View public listing'
     })
     expect(buildActions(liveAppliance)).toEqual({
