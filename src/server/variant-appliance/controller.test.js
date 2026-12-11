@@ -166,11 +166,36 @@ describe('#handleVariantApplianceDecisionRequest', () => {
       'variant-appliance/index',
       expect.objectContaining({
         error: expect.objectContaining({
-          field: 'variantDetails'
+          field: 'variantDetails',
+          message:
+            'Details must be 1000 characters or less (1 character too many)'
         })
       })
     )
     expect(h.code).toHaveBeenCalledWith(statusCodes.badRequest)
+  })
+
+  test('uses plural wording when details exceed 1000 characters by more than one', async () => {
+    getApplianceForVariantMock.mockResolvedValue({ data: appliance })
+    const h = toolkit()
+
+    await handleVariantApplianceDecisionRequest(
+      {
+        params: { applianceId: 'APP-1' },
+        payload: { isVariant: 'Yes', variantDetails: 'a'.repeat(1002) }
+      },
+      h
+    )
+
+    expect(h.view).toHaveBeenCalledWith(
+      'variant-appliance/index',
+      expect.objectContaining({
+        error: expect.objectContaining({
+          message:
+            'Details must be 1000 characters or less (2 characters too many)'
+        })
+      })
+    )
   })
 
   test('sets the cancel link back to the appliance details page', async () => {

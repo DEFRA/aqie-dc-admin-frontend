@@ -1,15 +1,17 @@
+const pluralise = (count, singular, plural) => (count === 1 ? singular : plural)
+
 const journeys = {
   appliance: {
     unsuitableItemsHeading: 'Unsuitable appliances',
-    unsuitableIntro:
-      'Following technical review, the following appliance is not considered to be suitable for certification under the Clean Air Act 1993.',
+    unsuitableIntro: (count) =>
+      `Following technical review, the following ${pluralise(count, 'appliance is', 'appliances are')} not considered to be suitable for certification under the Clean Air Act 1993.`,
     contactApplicantText:
       'You must contact the applicant to tell them about this decision.',
     suitableItemsHeading: 'Suitable appliances',
-    suitableIntro:
-      'Following technical review, the following appliance is considered to be suitable for certification under the Clean Air Act 1993.',
-    approvalIntro:
-      'This appliance can now be submitted to the governments of England, Scotland, Wales and Northern Ireland for approval.',
+    suitableIntro: (count) =>
+      `Following technical review, the following ${pluralise(count, 'appliance is', 'appliances are')} considered to be suitable for certification under the Clean Air Act 1993.`,
+    approvalIntro: (count) =>
+      `${pluralise(count, 'This appliance can', 'These appliances can')} now be submitted to the governments of England, Scotland, Wales and Northern Ireland for approval.`,
     finishReviewButton: 'Finish review',
     submitForApprovalButton: 'Submit for approval',
     returnLinkText: 'Return to application',
@@ -18,15 +20,15 @@ const journeys = {
   },
   fuel: {
     unsuitableItemsHeading: 'Unsuitable fuels',
-    unsuitableIntro:
-      'Following technical review, the following fuel is not considered to be suitable for certification under the Clean Air Act 1993.',
+    unsuitableIntro: (count) =>
+      `Following technical review, the following ${pluralise(count, 'fuel is', 'fuels are')} not considered to be suitable for certification under the Clean Air Act 1993.`,
     contactApplicantText:
       'You must contact the applicant to tell them about this decision.',
     suitableItemsHeading: 'Suitable fuels',
-    suitableIntro:
-      'Following technical review, the following fuel is considered to be suitable for certification under the Clean Air Act 1993.',
-    approvalIntro:
-      'This fuel can now be submitted to the governments of England, Scotland, Wales and Northern Ireland for approval.',
+    suitableIntro: (count) =>
+      `Following technical review, the following ${pluralise(count, 'fuel is', 'fuels are')} considered to be suitable for certification under the Clean Air Act 1993.`,
+    approvalIntro: (count) =>
+      `${pluralise(count, 'This fuel can', 'These fuels can')} now be submitted to the governments of England, Scotland, Wales and Northern Ireland for approval.`,
     finishReviewButton: 'Finish review',
     submitForApprovalButton: 'Submit for approval',
     returnLinkText: 'Go back',

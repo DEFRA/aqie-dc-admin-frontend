@@ -17,7 +17,7 @@
     {% endif %}
 
     <p class="govuk-body">
-      {{ content.unsuitableIntro }}
+      {{ content.unsuitableIntro(application.linkedItems.rejected.length) }}
     </p>
 
     <ul class="govuk-list govuk-list--bullet">
@@ -51,7 +51,7 @@
     {% endif %}
 
     <p class="govuk-body">
-      {{ content.suitableIntro }}
+      {{ content.suitableIntro(application.linkedItems.accepted.length) }}
     </p>
 
     <ul class="govuk-list govuk-list--bullet">
@@ -61,7 +61,7 @@
     </ul>
 
     <p class="govuk-body">
-      {{ content.approvalIntro }}
+      {{ content.approvalIntro(application.linkedItems.accepted.length) }}
     </p>
 
     <form method="post" action="{{ formAction }}" novalidate
