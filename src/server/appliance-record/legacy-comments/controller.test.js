@@ -92,40 +92,11 @@ describe('#handleLegacyCommentsRequest', () => {
     )
   })
 
-  test('normalizes structured comment objects into formatted strings', async () => {
+  test('comments is empty array when backend returns no comments', async () => {
     getApplianceTechnicalReviewMock.mockResolvedValue({ data: baseAppliance })
     getLegacyCommentsMock.mockResolvedValue({
       success: true,
-      data: {
-        id: 'APP-1',
-        legacy: {
-          comments: [
-            {
-              date: '05/04/2016 12:16',
-              user: 'Data Entry User',
-              role: 'Data Entry',
-              email: 'Legacy.user@example.com',
-              text: 'The Jetmaster 50i comment.'
-            }
-          ]
-        }
-      }
-    })
-    const h = toolkit()
-
-    await handleLegacyCommentsRequest({ params: { applianceId: 'APP-1' } }, h)
-
-    const [, viewModel] = h.view.mock.calls[0]
-    expect(viewModel.comments[0]).toBe(
-      '[05/04/2016 12:16] Data Entry User / Data Entry (Legacy.user@example.com): The Jetmaster 50i comment.'
-    )
-  })
-
-  test('comments is empty array when response data is empty', async () => {
-    getApplianceTechnicalReviewMock.mockResolvedValue({ data: baseAppliance })
-    getLegacyCommentsMock.mockResolvedValue({
-      success: true,
-      data: { id: 'APP-1' }
+      data: { id: 'APP-1', legacy: { comments: [] } }
     })
     const h = toolkit()
 

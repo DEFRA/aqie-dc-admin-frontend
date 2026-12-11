@@ -72,36 +72,14 @@ describe('#handleFuelLegacyCommentsRequest', () => {
     )
   })
 
-  test('normalizes structured comment objects into formatted strings', async () => {
+  test('comments is empty array when backend returns no comments', async () => {
     getFuelRecordMock.mockResolvedValue({
       data: {
-        ...baseFuelRecord,
-        legacy: {
-          comments: [
-            {
-              date: '05/04/2016 12:16',
-              user: 'Data Entry User',
-              role: 'Data Entry',
-              email: 'Legacy.user@example.com',
-              text: 'The first comment.'
-            }
-          ]
-        }
+        id: 'FUEL-1',
+        name: 'Welsh Globrite',
+        isLegacyRecord: true,
+        legacy: { comments: [] }
       }
-    })
-    const h = toolkit()
-
-    await handleFuelLegacyCommentsRequest({ params: { fuelId: 'FUEL-1' } }, h)
-
-    const [, viewModel] = h.view.mock.calls[0]
-    expect(viewModel.comments[0]).toBe(
-      '[05/04/2016 12:16] Data Entry User / Data Entry (Legacy.user@example.com): The first comment.'
-    )
-  })
-
-  test('comments is empty array when response has no legacy data', async () => {
-    getFuelRecordMock.mockResolvedValue({
-      data: { id: 'FUEL-1', name: 'Welsh Globrite', isLegacyRecord: true }
     })
     const h = toolkit()
 

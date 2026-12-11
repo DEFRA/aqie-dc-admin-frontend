@@ -1,6 +1,5 @@
 import { legacyCommentsContent } from './content.js'
 import { createLogger } from '../../common/helpers/logging/logger.js'
-import { normalizeComment } from '../../common/helpers/normalize-comment.js'
 import { getApplianceTechnicalReview } from '../../common/services/common-appliance-service.js'
 import { getLegacyComments } from './legacy-comments-data.js'
 import { buildSubPageBreadcrumbs } from '../appliance-record-helpers.js'
@@ -11,7 +10,6 @@ const content = legacyCommentsContent.en
 
 function buildViewModel(appliance, comments, applianceId) {
   const returnHref = `/appliance-record/${encodeURIComponent(applianceId)}`
-  const normalizedComments = (comments ?? []).map(normalizeComment)
   const { breadcrumbs, returnToRecord } = buildSubPageBreadcrumbs(
     appliance.modelName,
     returnHref
@@ -20,7 +18,7 @@ function buildViewModel(appliance, comments, applianceId) {
   return {
     pageTitle: `${content.headingPrefix} ${appliance.modelName}`,
     heading: `${content.headingPrefix} ${appliance.modelName}`,
-    comments: normalizedComments,
+    comments,
     noComments: content.noComments,
     backLink: { href: returnHref },
     returnHref,
@@ -35,7 +33,7 @@ async function handleLegacyCommentsRequest(request, h) {
   try {
     const { data: appliance } = await getApplianceTechnicalReview(applianceId)
     const applianceData = await getLegacyComments(applianceId)
-    const comments = applianceData.data?.legacy?.comments || []
+    const comments = applianceData.data.legacy.comments
 
     return h.view(
       'appliance-record/legacy-comments/index',

@@ -1,6 +1,5 @@
 import { fuelLegacyCommentsContent } from './content.js'
 import { createLogger } from '../../common/helpers/logging/logger.js'
-import { normalizeComment } from '../../common/helpers/normalize-comment.js'
 import { getFuelRecord } from '../fuel-record-data.js'
 import {
   buildSubPageBreadcrumbs,
@@ -13,7 +12,7 @@ const content = fuelLegacyCommentsContent.en
 
 function buildViewModel(fuel, fuelId) {
   const returnHref = buildRecordHref(fuelId)
-  const comments = (fuel.legacy?.comments ?? []).map(normalizeComment)
+  const comments = fuel.legacy.comments
   const { breadcrumbs, returnToRecord } = buildSubPageBreadcrumbs(
     fuel.name,
     returnHref
