@@ -80,7 +80,9 @@ describe('#fuelRecord controller', () => {
     expect(result).toContain('Live on public list')
     expect(result).toContain('govuk-tag--green')
     expect(result).toContain('Cosytherm Briquettes')
-    expect(result).toContain('href="/fuel-list/7756-0101"')
+    expect(result).toContain(
+      'href="http://localhost:3000/details/fuels/7756-0101/en"'
+    )
     expect(result).toContain('target="_blank"')
     expect(result).toContain('Hide fuel from public list')
     expect(result).not.toContain('Make fuel live on public list')

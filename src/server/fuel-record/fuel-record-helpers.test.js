@@ -5,6 +5,7 @@ import {
   buildActions,
   buildCertificationTableRows,
   buildDetailsRows,
+  buildPublicListing,
   buildFuelRecordViewModel,
   buildSubPageBreadcrumbs,
   normalizeFuelStatus
@@ -18,6 +19,20 @@ const certifications = {
 }
 
 describe('#fuel-record-helpers', () => {
+  test('builds the public fuel listing URL only for live fuels', () => {
+    expect(buildPublicListing({ id: 'F-1', status: 'live' })).toEqual({
+      showLink: true,
+      url: 'http://localhost:3000/details/fuels/F-1/en',
+      linkText: 'View public listing'
+    })
+
+    expect(buildPublicListing({ id: 'F-1', status: 'hidden' })).toEqual({
+      showLink: false,
+      url: null,
+      linkText: 'View public listing'
+    })
+  })
+
   test('builds certification rows with first certified date and accessible change links', () => {
     const rows = buildCertificationTableRows('F-1', certifications)
 
