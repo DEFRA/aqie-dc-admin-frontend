@@ -291,7 +291,7 @@ export const config = convict({
   },
   publicFrontend: {
     url: {
-      doc: 'Public appliance listing frontend URL',
+      doc: 'Public appliance and fuel listing frontend URL',
       format: 'url',
       default: 'http://localhost:3000',
       env: 'PUBLIC_FRONTEND_URL'
