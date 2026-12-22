@@ -1,5 +1,6 @@
 import { fuelRecordContent } from './content.js'
 import { formatDate } from '../../config/nunjucks/filters/format-date.js'
+import { config } from '../../config/config.js'
 
 const content = fuelRecordContent.en
 const DATE_FORMAT = 'd MMMM yyyy'
@@ -145,7 +146,11 @@ export const buildPublicListing = (fuel) => {
   const showLink = fuel.status === content.statusValues.live
   return {
     showLink,
-    url: showLink ? `/fuel-list/${encodeURIComponent(fuel.id)}` : null,
+    url: showLink
+      ? `${config
+          .get('publicFrontend.url')
+          .replace(/\/$/, '')}/details/fuels/${encodeURIComponent(fuel.id)}/en`
+      : null,
     linkText: content.viewPublicListingText
   }
 }
