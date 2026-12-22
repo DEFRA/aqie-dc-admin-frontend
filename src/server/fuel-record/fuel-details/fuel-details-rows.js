@@ -1,10 +1,10 @@
 import {
+  escapeHtml,
   formatBoolean,
   valueText
-} from '../../appliance-details/appliance-summary-builder.js'
+} from '../../common/helpers/summary-values.js'
 import { sulphurContentContent } from '../../sulphur-content/content.js'
 import { formatId } from '../../../config/nunjucks/filters/format-id.js'
-import { escapeHtml } from '../application-details/application-details-rows.js'
 import { fuelRecordContent } from '../content.js'
 import { fuelDetailsContent } from './content.js'
 
@@ -48,14 +48,19 @@ const buildDescriptionRows = (fuel) => [
   row(labels.manufacturingProcess, valueText(fuel.manufacturingProcess))
 ]
 
-export const buildManufacturerRows = (fuel) => [
+// Fuel ID, name and additional names rows are shared by manufacturer and rebrander records.
+const buildIdentityRows = (fuel, nameLabel, additionalNamesLabel) => [
   row(labels.fuelId, formatId(fuel.id)),
-  row(labels.brandName, valueText(fuel.name)),
+  row(nameLabel, valueText(fuel.name)),
   ...optionalRow(
-    labels.additionalBrandNames,
+    additionalNamesLabel,
     buildNamesValue(fuel.additionalBrandNames),
     fuel.additionalBrandNames.length > 0
-  ),
+  )
+]
+
+export const buildManufacturerRows = (fuel) => [
+  ...buildIdentityRows(fuel, labels.brandName, labels.additionalBrandNames),
   ...buildDescriptionRows(fuel),
   row(
     labels.hasQualityControlSystem,
@@ -64,13 +69,7 @@ export const buildManufacturerRows = (fuel) => [
 ]
 
 export const buildRebranderRows = (fuel) => [
-  row(labels.fuelId, formatId(fuel.id)),
-  row(labels.rebrandName, valueText(fuel.name)),
-  ...optionalRow(
-    labels.additionalRebrandNames,
-    buildNamesValue(fuel.additionalBrandNames),
-    fuel.additionalBrandNames.length > 0
-  ),
+  ...buildIdentityRows(fuel, labels.rebrandName, labels.additionalRebrandNames),
   row(
     labels.originalFuelManufacturer,
     valueText(fuel.originalFuel.manufacturer)
@@ -84,14 +83,10 @@ export const buildRebranderRows = (fuel) => [
   ...buildDescriptionRows(fuel)
 ]
 
-// Legacy records have no manufacturer/rebrander distinction.
+// Legacy records have no manufacturer/rebrander distinction. Their ID is already
+// formatted by the migration, so it is displayed like any other fuel ID.
 export const buildLegacyRows = (fuel) => [
-  row(
-    labels.legacyFuelId,
-    fuel.legacy.fuelId === null
-      ? valueText(null)
-      : String(fuel.legacy.fuelId).padStart(content.legacyFuelIdLength, '0')
-  ),
+  row(labels.fuelId, formatId(fuel.id)),
   row(labels.brandName, valueText(fuel.name)),
   ...buildDescriptionRows(fuel)
 ]

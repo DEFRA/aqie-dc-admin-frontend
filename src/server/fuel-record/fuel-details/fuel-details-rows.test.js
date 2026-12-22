@@ -23,7 +23,7 @@ const baseFuel = {
   fuelDescription,
   manufacturingProcess: 'Cold cure',
   hasQualityControlSystem: true,
-  legacy: { applicationId: null, fuelId: null, comments: [] }
+  legacy: { applicationId: null, comments: [] }
 }
 
 const labelsOf = (rows) => rows.map((r) => r.key.text)
@@ -121,14 +121,14 @@ describe('buildFuelDetailsRows', () => {
       ...baseFuel,
       isLegacyRecord: true,
       supplierType: null,
-      legacy: { applicationId: null, fuelId: 28, comments: [] }
+      legacy: { applicationId: null, comments: [] }
     }
 
-    test('shows legacy rows with the fuel id padded to four digits', () => {
+    test('shows legacy rows with the formatted fuel id', () => {
       const rows = buildFuelDetailsRows(legacy)
 
       expect(labelsOf(rows)).toEqual([
-        'Legacy fuel ID',
+        'Fuel ID',
         'Brand name',
         'Fuel description',
         'Fuel weight',
@@ -136,7 +136,7 @@ describe('buildFuelDetailsRows', () => {
         'Sulphur content',
         'Manufacturing process'
       ])
-      expect(valueFor(rows, 'Legacy fuel ID')).toEqual({ text: '0028' })
+      expect(valueFor(rows, 'Fuel ID')).toEqual({ text: '0307' })
     })
 
     test('shows Not provided for null data', () => {
@@ -144,7 +144,6 @@ describe('buildFuelDetailsRows', () => {
         ...legacy,
         name: '',
         manufacturingProcess: null,
-        legacy: { applicationId: null, fuelId: null, comments: [] },
         fuelDescription: {
           appearance: null,
           weight: null,
@@ -153,7 +152,9 @@ describe('buildFuelDetailsRows', () => {
         }
       })
 
-      rows.forEach((r) => expect(r.value).toEqual({ text: 'Not provided' }))
+      rows
+        .filter((r) => r.key.text !== 'Fuel ID')
+        .forEach((r) => expect(r.value).toEqual({ text: 'Not provided' }))
     })
   })
 })

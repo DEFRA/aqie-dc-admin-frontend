@@ -5,7 +5,6 @@ export const fuelDetailsContent = {
 
     labels: {
       fuelId: 'Fuel ID',
-      legacyFuelId: 'Legacy fuel ID',
       brandName: 'Brand name',
       rebrandName: 'Rebranded name',
       additionalBrandNames: 'Additional brand names',
@@ -20,9 +19,6 @@ export const fuelDetailsContent = {
       manufacturingProcess: 'Manufacturing process',
       hasQualityControlSystem: 'Monitored quality control system'
     },
-
-    // Legacy fuel IDs are stored without leading zeros (28 is shown as 0028)
-    legacyFuelIdLength: 4,
 
     errors: {
       generic: 'Sorry, there is a problem with the service',

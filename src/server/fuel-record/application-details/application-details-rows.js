@@ -1,16 +1,8 @@
 import { formatDate } from '../../../config/nunjucks/filters/format-date.js'
+import { escapeHtml } from '../../common/helpers/summary-values.js'
 import { fuelApplicationDetailsContent } from './content.js'
 
 const content = fuelApplicationDetailsContent.en
-
-export function escapeHtml(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-}
 
 /**
  * Builds the govukSummaryList value for linked legacy application IDs.
