@@ -1,9 +1,11 @@
 import {
-  formatBoolean,
   formatApplianceType,
-  formatNominalOutput,
-  valueText
+  formatNominalOutput
 } from '../../appliance-details/appliance-summary-builder.js'
+import {
+  formatBoolean,
+  valueText
+} from '../../common/helpers/summary-values.js'
 import { applianceRecordDetailContent } from './content.js'
 import { formatId } from '../../../config/nunjucks/filters/format-id.js'
 
