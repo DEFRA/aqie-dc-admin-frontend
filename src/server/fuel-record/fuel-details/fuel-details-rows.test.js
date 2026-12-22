@@ -128,7 +128,7 @@ describe('buildFuelDetailsRows', () => {
       const rows = buildFuelDetailsRows(legacy)
 
       expect(labelsOf(rows)).toEqual([
-        'Fuel ID',
+        'Legacy fuel ID',
         'Brand name',
         'Fuel description',
         'Fuel weight',
@@ -136,7 +136,7 @@ describe('buildFuelDetailsRows', () => {
         'Sulphur content',
         'Manufacturing process'
       ])
-      expect(valueFor(rows, 'Fuel ID')).toEqual({ text: '0307' })
+      expect(valueFor(rows, 'Legacy fuel ID')).toEqual({ text: '0307' })
     })
 
     test('shows Not provided for null data', () => {
@@ -153,7 +153,7 @@ describe('buildFuelDetailsRows', () => {
       })
 
       rows
-        .filter((r) => r.key.text !== 'Fuel ID')
+        .filter((r) => r.key.text !== 'Legacy fuel ID')
         .forEach((r) => expect(r.value).toEqual({ text: 'Not provided' }))
     })
   })

@@ -86,7 +86,7 @@ export const buildRebranderRows = (fuel) => [
 // Legacy records have no manufacturer/rebrander distinction. Their ID is already
 // formatted by the migration, so it is displayed like any other fuel ID.
 export const buildLegacyRows = (fuel) => [
-  row(labels.fuelId, formatId(fuel.id)),
+  row(labels.legacyFuelId, formatId(fuel.id)),
   row(labels.brandName, valueText(fuel.name)),
   ...buildDescriptionRows(fuel)
 ]
