@@ -5,6 +5,7 @@ export const fuelDetailsContent = {
 
     labels: {
       fuelId: 'Fuel ID',
+      legacyFuelId: 'Legacy fuel ID',
       brandName: 'Brand name',
       rebrandName: 'Rebranded name',
       additionalBrandNames: 'Additional brand names',
