@@ -1,3 +1,5 @@
+import { testResultsContent } from './content.js'
+
 export const decimalPattern = /^(?:\d+(?:\.\d+)?|\.\d+)$/
 
 const normaliseValue = (value) => {
@@ -86,4 +88,3 @@ export const validatePassedTestResults = (payload = {}) => {
 export const validateFailedTestResults = (payload = {}) => {
   return buildValidationResult(getTestResultsValues(payload), 'failed')
 }
-import { testResultsContent } from './content.js'

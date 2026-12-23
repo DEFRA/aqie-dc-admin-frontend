@@ -1,3 +1,5 @@
+import { testReportContent } from './content.js'
+
 /**
  * Accepts non-negative whole numbers and decimals.
  *
@@ -151,4 +153,3 @@ export const validateFailedTestReport = (payload = {}) => {
     isValid: errorList.length === 0
   }
 }
-import { testReportContent } from './content.js'
