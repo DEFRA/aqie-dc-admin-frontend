@@ -24,6 +24,20 @@ export const fuelDetailsContent = {
       isChangedOrMixed: 'Changes made to original fuel',
       changes: 'Detail of changes'
     },
+    hiddenLabels: {
+      brandName: 'brand name',
+      manufacturerAdditionalBrandNamesQuestion:
+        'will the fuel be sold under any additional brand names',
+      manufacturerAdditionalBrandNames: 'additional brand names',
+      hasQualityControlSystem: 'monitored quality control system',
+      rebrandAdditionalBrandNamesQuestion:
+        'will the fuel be sold under any additional rebrand names',
+      rebrandAdditionalBrandNames: 'additional rebrand names',
+      originalFuelManufacturer: 'original fuel manufacturer',
+      originalFuelName: 'original fuel name or brand',
+      isChangedOrMixed: 'changes made to original fuel',
+      changes: 'detail of changes'
+    },
     actions: {
       change: 'Change',
       markAsCompleted: 'Mark as completed',

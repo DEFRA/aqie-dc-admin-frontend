@@ -1,9 +1,11 @@
 import { CryptoProvider } from '@azure/msal-node'
 import { msalClient } from '../../config/azure-auth.js'
 import { config } from '../../config/config.js'
+import { azureAuthContent } from './azure-auth-content.js'
 import { createLogger } from '../common/helpers/logging/logger.js'
 
 const logger = createLogger()
+const content = azureAuthContent.en
 
 let cryptoProvider
 const getCryptoProvider = () => (cryptoProvider ??= new CryptoProvider())
@@ -11,8 +13,8 @@ const SCOPES = ['openid', 'profile', 'email']
 
 const renderAuthError = (h, message) =>
   h.view('error/index', {
-    pageTitle: 'Sign-in error',
-    heading: 'Sign-in error',
+    pageTitle: content.errorTitle,
+    heading: content.errorTitle,
     message
   })
 
@@ -42,10 +44,7 @@ export const azureAuth = {
               return h.redirect(authUrl)
             } catch (error) {
               logger.error({ err: error }, 'Azure AD login error')
-              return renderAuthError(
-                h,
-                'Could not start sign-in. Please try again.'
-              )
+              return renderAuthError(h, content.errors.loginFailed)
             }
           }
         },
@@ -60,10 +59,7 @@ export const azureAuth = {
                   { error: request.query.error },
                   'Azure AD returned an error'
                 )
-                return renderAuthError(
-                  h,
-                  'Sign-in was cancelled or failed. Please try again.'
-                )
+                return renderAuthError(h, content.errors.cancelledOrFailed)
               }
 
               const { code, state } = request.query
@@ -72,10 +68,7 @@ export const azureAuth = {
 
               if (!code || !state || !authFlow || state !== authFlow.state) {
                 logger.warn('Invalid or missing OAuth state on callback')
-                return renderAuthError(
-                  h,
-                  'Your sign-in session expired. Please try again.'
-                )
+                return renderAuthError(h, content.errors.sessionExpired)
               }
 
               const response = await msalClient().acquireTokenByCode({
@@ -99,10 +92,7 @@ export const azureAuth = {
               return h.redirect(returnTo)
             } catch (error) {
               logger.error({ err: error }, 'Azure AD callback error')
-              return renderAuthError(
-                h,
-                'Could not complete sign-in. Please try again.'
-              )
+              return renderAuthError(h, content.errors.callbackFailed)
             }
           }
         },

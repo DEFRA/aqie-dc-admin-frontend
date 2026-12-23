@@ -63,7 +63,10 @@ export function buildManufacturerFuelDetailsRows(fuel, fuelId) {
     {
       key: { text: labels.brandName },
       value: { text: fuel.name ?? content.notProvided },
-      ...changeAction(`/review-fuel/${encoded}/brand-name`, 'brand name')
+      ...changeAction(
+        `/review-fuel/${encoded}/brand-name`,
+        content.hiddenLabels.brandName
+      )
     },
     {
       key: { text: labels.additionalBrandNamesQuestion },
@@ -72,7 +75,7 @@ export function buildManufacturerFuelDetailsRows(fuel, fuelId) {
       },
       ...changeAction(
         `/review-fuel/${encoded}/additional-brand-names`,
-        'will the fuel be sold under any additional brand names'
+        content.hiddenLabels.manufacturerAdditionalBrandNamesQuestion
       )
     }
   ]
@@ -85,7 +88,7 @@ export function buildManufacturerFuelDetailsRows(fuel, fuelId) {
       },
       ...changeAction(
         `/review-fuel/${encoded}/additional-brand-names`,
-        'additional brand names'
+        content.hiddenLabels.manufacturerAdditionalBrandNames
       )
     })
   }
@@ -104,7 +107,7 @@ export function buildManufacturerFuelDetailsRows(fuel, fuelId) {
       value: { text: buildBooleanValue(fuel.hasQualityControlSystem) },
       ...changeAction(
         `/review-fuel/${encoded}/quality-control`,
-        'monitored quality control system'
+        content.hiddenLabels.hasQualityControlSystem
       )
     }
   )
@@ -125,7 +128,10 @@ export function buildRebranderFuelDetailsRows(fuel, fuelId) {
     {
       key: { text: labels.brandName },
       value: { text: fuel.name ?? content.notProvided },
-      ...changeAction(`/review-fuel/${encoded}/rebrand-name`, 'brand name')
+      ...changeAction(
+        `/review-fuel/${encoded}/rebrand-name`,
+        content.hiddenLabels.brandName
+      )
     },
     {
       key: { text: labels.additionalBrandNamesQuestion },
@@ -134,7 +140,7 @@ export function buildRebranderFuelDetailsRows(fuel, fuelId) {
       },
       ...changeAction(
         `/review-fuel/${encoded}/additional-rebrand-names`,
-        'will the fuel be sold under any additional rebrand names'
+        content.hiddenLabels.rebrandAdditionalBrandNamesQuestion
       )
     }
   ]
@@ -147,7 +153,7 @@ export function buildRebranderFuelDetailsRows(fuel, fuelId) {
       },
       ...changeAction(
         `/review-fuel/${encoded}/additional-rebrand-names`,
-        'additional rebrand names'
+        content.hiddenLabels.rebrandAdditionalBrandNames
       )
     })
   }
@@ -160,7 +166,7 @@ export function buildRebranderFuelDetailsRows(fuel, fuelId) {
       },
       ...changeAction(
         `/review-fuel/${encoded}/original-manufacturer`,
-        'original fuel manufacturer'
+        content.hiddenLabels.originalFuelManufacturer
       )
     },
     {
@@ -168,7 +174,7 @@ export function buildRebranderFuelDetailsRows(fuel, fuelId) {
       value: { text: fuel.originalFuel?.name ?? content.notProvided },
       ...changeAction(
         `/review-fuel/${encoded}/original-brand`,
-        'original fuel name or brand'
+        content.hiddenLabels.originalFuelName
       )
     },
     {
@@ -176,7 +182,7 @@ export function buildRebranderFuelDetailsRows(fuel, fuelId) {
       value: { text: buildBooleanValue(fuel.originalFuel?.isChangedOrMixed) },
       ...changeAction(
         `/review-fuel/${encoded}/fuel-changes`,
-        'changes made to original fuel'
+        content.hiddenLabels.isChangedOrMixed
       )
     }
   )
@@ -187,7 +193,7 @@ export function buildRebranderFuelDetailsRows(fuel, fuelId) {
       value: { text: fuel.originalFuel?.changes ?? content.notProvided },
       ...changeAction(
         `/review-fuel/${encoded}/fuel-changes`,
-        'detail of changes'
+        content.hiddenLabels.changes
       )
     })
   }
