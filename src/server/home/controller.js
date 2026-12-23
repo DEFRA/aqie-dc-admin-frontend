@@ -1,12 +1,8 @@
 /**
- * A GDS styled example home page controller.
- * Provided as an example, remove or modify as required.
+ * Redirect the application root to the manage-certification landing page.
  */
 export const homeController = {
   handler(_request, h) {
-    return h.view('home/index', {
-      pageTitle: 'Home',
-      heading: 'Home'
-    })
+    return h.redirect('/manage-certification')
   }
 }

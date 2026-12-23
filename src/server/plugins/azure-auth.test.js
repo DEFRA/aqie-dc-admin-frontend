@@ -157,7 +157,7 @@ describe('#azureAuth', () => {
         user: { id: 'oid-1', email: 'admin@defra.gov.uk', name: 'Admin' }
       })
       expect(request.yar.clear).toHaveBeenCalledWith('authFlow')
-      expect(h.redirect).toHaveBeenCalledWith('/')
+      expect(h.redirect).toHaveBeenCalledWith('/manage-certification')
     })
 
     test('Should redirect to the saved returnTo after login', async () => {
@@ -254,7 +254,7 @@ describe('#azureAuth', () => {
       )
     })
 
-    test('Should fall back to "/" when no tenant is configured', () => {
+    test('Should fall back to the manage certification page when no tenant is configured', () => {
       mockConfig.get.mockImplementation(() => null)
       const { handlers } = register()
       const request = {
@@ -266,7 +266,7 @@ describe('#azureAuth', () => {
 
       handlers['/auth/logout'].handler(request, h)
 
-      expect(h.redirect).toHaveBeenCalledWith('/')
+      expect(h.redirect).toHaveBeenCalledWith('/manage-certification')
     })
   })
 })
