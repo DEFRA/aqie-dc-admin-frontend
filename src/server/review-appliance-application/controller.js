@@ -5,50 +5,10 @@ import {
   startApplicationReview
 } from './application-data.js'
 import { statusCodes } from '../common/constants/status-codes.js'
-import { applianceApplicationsContent } from '../appliance-applications/content.js'
+import { buildApplianceApplicationViewModel } from './review-appliance-application-rows.js'
 
 const logger = createLogger()
 const content = appliancesApplicationContent.en
-
-/**
- * Maps each linked appliance to the row shown in the appliances table,
- * including its status tag and review action link.
- */
-function buildApplianceRows(linkedItems, applicationId) {
-  return linkedItems.map((appliance) => {
-    const status = appliance.technicalReview?.status ?? 'new'
-    const tag = content.statusTags[status]
-
-    return {
-      modelName: appliance.modelName,
-      id: appliance.id,
-      tag,
-      actionHref: `/review-appliance-application/${applicationId}/review-appliance/${appliance.id}`,
-      actionText: tag.text
-    }
-  })
-}
-
-function buildViewModel(application, applicationId) {
-  return {
-    pageTitle: content.heading,
-    heading: content.heading,
-    content,
-    applicationId,
-    application,
-    appliances: buildApplianceRows(application.linkedItems, applicationId),
-    companyAddress: application.fullAddress,
-    finishReviewLink: content.finishReviewLink(applicationId),
-    breadcrumbs: [
-      { text: content.navigation.home, href: '/manage-certification' },
-      {
-        text: applianceApplicationsContent.en.heading,
-        href: '/appliance-applications'
-      },
-      { text: content.heading }
-    ]
-  }
-}
 
 async function handleAppliancesApplicationRequest(request, h) {
   const { applicationId } = request.params
@@ -59,7 +19,7 @@ async function handleAppliancesApplicationRequest(request, h) {
 
     return h.view(
       'review-appliance-application/index',
-      buildViewModel(application, applicationId)
+      buildApplianceApplicationViewModel(application, applicationId)
     )
   } catch (error) {
     logger.error(
