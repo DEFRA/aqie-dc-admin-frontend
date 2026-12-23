@@ -94,7 +94,8 @@ export const azureAuth = {
                 }
               })
 
-              const returnTo = request.yar.get('returnTo') || '/'
+              const returnTo =
+                request.yar.get('returnTo') || '/manage-certification'
               request.yar.clear('returnTo')
               return h.redirect(returnTo)
             } catch (error) {
@@ -116,7 +117,7 @@ export const azureAuth = {
 
             const tenantId = config.get('azure.tenantId')
             if (!tenantId) {
-              return h.redirect('/')
+              return h.redirect('/manage-certification')
             }
             return h.redirect(
               `${config.get('azure.authorityHost')}/${tenantId}/oauth2/v2.0/logout`
