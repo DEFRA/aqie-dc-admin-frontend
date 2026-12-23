@@ -1,31 +1,11 @@
 import { describe, test, expect } from 'vitest'
 import {
-  formatBoolean,
   formatApplianceType,
   formatNominalOutput,
-  valueText,
   buildSummaryItems
 } from './appliance-summary-builder.js'
 
 describe('#formatters', () => {
-  describe('formatBoolean', () => {
-    test('returns Yes for true', () => {
-      expect(formatBoolean(true)).toBe('Yes')
-    })
-
-    test('returns No for false', () => {
-      expect(formatBoolean(false)).toBe('No')
-    })
-
-    test('returns Not provided for undefined', () => {
-      expect(formatBoolean(undefined)).toBe('Not provided')
-    })
-
-    test('returns Not provided for null', () => {
-      expect(formatBoolean(null)).toBe('Not provided')
-    })
-  })
-
   describe('formatApplianceType', () => {
     test('capitalizes the first letter', () => {
       expect(formatApplianceType('boiler')).toBe('Boiler')
@@ -63,24 +43,6 @@ describe('#formatters', () => {
 
     test('returns Not provided for empty string', () => {
       expect(formatNominalOutput('')).toBe('Not provided')
-    })
-  })
-
-  describe('valueText', () => {
-    test('returns string value', () => {
-      expect(valueText('Twin Heat M40i')).toBe('Twin Heat M40i')
-    })
-
-    test('returns Not provided for null', () => {
-      expect(valueText(null)).toBe('Not provided')
-    })
-
-    test('returns Not provided for undefined', () => {
-      expect(valueText(undefined)).toBe('Not provided')
-    })
-
-    test('returns Not provided for empty string', () => {
-      expect(valueText('')).toBe('Not provided')
     })
   })
 })

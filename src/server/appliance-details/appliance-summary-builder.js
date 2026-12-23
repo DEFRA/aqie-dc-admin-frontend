@@ -1,18 +1,7 @@
+import { formatBoolean, valueText } from '../common/helpers/summary-values.js'
 import { checkApplianceDetailsContent } from './content.js'
 
 const content = checkApplianceDetailsContent.en
-
-export function formatBoolean(value) {
-  if (value === true) {
-    return content.yes
-  }
-
-  if (value === false) {
-    return content.no
-  }
-
-  return content.notProvided
-}
 
 export function formatApplianceType(value) {
   if (!value) {
@@ -28,14 +17,6 @@ export function formatNominalOutput(value) {
   }
 
   return `${value} ${content.nominalOutputUnit}`
-}
-
-export function valueText(value) {
-  if (value === undefined || value === null || value === '') {
-    return content.notProvided
-  }
-
-  return `${value}`
 }
 
 export function buildSummaryItems(appliance) {
