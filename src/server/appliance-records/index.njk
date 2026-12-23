@@ -85,22 +85,22 @@
       </p>
 
       {{ govukTable({
-        captionText: "Appliance records",
+        captionText: content.heading,
         captionClasses: "govuk-visually-hidden",
         head: [
           {
-            text: "Appliance ID",
+            text: content.tableHeaders.applianceId,
             classes: "govuk-!-width-one-quarter"
           },
           {
-            text: "Appliance name",
+            text: content.tableHeaders.applianceName,
             classes: "govuk-!-width-one-half"
           },
           {
-            text: "Status"
+            text: content.tableHeaders.status
           },
           {
-            text: "Action"
+            text: content.tableHeaders.action
           }
         ],
         rows: applianceRows

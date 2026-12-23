@@ -12,18 +12,13 @@ const normaliseValue = (value) => {
   return ''
 }
 
-export const testResultsFields = Object.freeze([
-  {
-    name: 'smokeEmission',
-    emptyMessage: 'Enter the smoke emission measurement',
-    numberMessage: 'The smoke emission measurement must be a number'
-  },
-  {
-    name: 'sulphurContent',
-    emptyMessage: 'Enter the sulphur content',
-    numberMessage: 'The sulphur content must be a number'
-  }
-])
+export const testResultsFields = Object.freeze(
+  testResultsContent.en.fields.map(({ name, emptyMessage, numberMessage }) => ({
+    name,
+    emptyMessage,
+    numberMessage
+  }))
+)
 
 export const getTestResultsValues = (payload = {}) => ({
   smokeEmission: normaliseValue(payload.smokeEmission),
@@ -91,3 +86,4 @@ export const validatePassedTestResults = (payload = {}) => {
 export const validateFailedTestResults = (payload = {}) => {
   return buildValidationResult(getTestResultsValues(payload), 'failed')
 }
+import { testResultsContent } from './content.js'

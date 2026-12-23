@@ -8,6 +8,7 @@ export const testResultsContent = {
     submitFailed: 'Mark as failed',
     cancel: 'Cancel',
     errorSummaryTitle: 'There is a problem',
+    selectActionError: 'Select an action',
     fields: [
       {
         name: 'smokeEmission',

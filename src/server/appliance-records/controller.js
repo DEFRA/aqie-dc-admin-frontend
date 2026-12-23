@@ -9,10 +9,10 @@ const logger = createLogger()
 const content = applianceRecordsContent.en
 
 const statusOptions = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'live', label: 'Live' },
-  { value: 'hidden', label: 'Hidden' },
-  { value: 'rejected', label: 'Rejected' }
+  { value: 'pending', label: content.statusLabels.pending },
+  { value: 'live', label: content.statusLabels.live },
+  { value: 'hidden', label: content.statusLabels.hidden },
+  { value: 'rejected', label: content.statusLabels.rejected }
 ]
 
 function escapeHtml(value) {
@@ -70,9 +70,9 @@ function buildApplianceRows(rawData, contentLabels) {
       },
       {
         html: `<a href="${escapeHtml(href)}">
-                 View
+                 ${escapeHtml(contentLabels.viewLabel)}
                  <span class="govuk-visually-hidden">
-                   details of ${escapeHtml(name)}
+                   ${escapeHtml(contentLabels.detailsFor(name))}
                  </span>
                </a>`
       }
@@ -137,7 +137,7 @@ async function handleApplianceRecordsRequest(request, h) {
       pageNumber: paginationConfig.currentPage,
       totalPages: paginationConfig.totalPages,
 
-      countText: `Showing ${paginationConfig.start.toLocaleString('en-GB')} to ${paginationConfig.end.toLocaleString('en-GB')} of ${paginationConfig.total.toLocaleString('en-GB')} records`,
+      countText: `${content.showingLabel} ${paginationConfig.start.toLocaleString('en-GB')} to ${paginationConfig.end.toLocaleString('en-GB')} ${content.ofLabel} ${paginationConfig.total.toLocaleString('en-GB')} ${content.recordsLabel}`,
 
       paginationItems: paginationConfig.items,
       previous: paginationConfig.previous,
@@ -150,7 +150,7 @@ async function handleApplianceRecordsRequest(request, h) {
 
       breadcrumbs: [
         {
-          text: 'Home',
+          text: content.navigation.home,
           href: '/manage-certification'
         },
         {

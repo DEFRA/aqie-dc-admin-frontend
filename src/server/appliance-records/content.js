@@ -9,6 +9,16 @@ export const applianceRecordsContent = {
     ofLabel: 'of',
     recordsLabel: 'records',
     viewLabel: 'View',
+    detailsFor: (name) => `details of ${name}`,
+    tableHeaders: {
+      applianceId: 'Appliance ID',
+      applianceName: 'Appliance name',
+      status: 'Status',
+      action: 'Action'
+    },
+    navigation: {
+      home: 'Home'
+    },
     statusLabels: {
       pending: 'Pending',
       live: 'Live',

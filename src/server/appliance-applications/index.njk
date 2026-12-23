@@ -36,7 +36,7 @@
                   </td>
                   <td class="govuk-table__cell">
                     <form method="post" action="{{ application.reviewHref }}/start" novalidate>
-                      <button type="submit" class="app-link-button">Start review</button>
+                      <button type="submit" class="app-link-button">{{ content.actions.startReview }}</button>
                     </form>
                   </td>
                 </tr>
@@ -74,7 +74,7 @@
                   </td>
                   <td class="govuk-table__cell">{{ application.reviewedBy.name }}</td>
                   <td class="govuk-table__cell">
-                    <a class="govuk-link" href="{{ application.reviewHref }}">Continue review
+                    <a class="govuk-link" href="{{ application.reviewHref }}">{{ content.actions.continueReview }}
                     </a>
                   </td>
                 </tr>

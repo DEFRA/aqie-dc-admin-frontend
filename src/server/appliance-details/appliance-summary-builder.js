@@ -4,11 +4,11 @@ const content = checkApplianceDetailsContent.en
 
 export function formatBoolean(value) {
   if (value === true) {
-    return 'Yes'
+    return content.yes
   }
 
   if (value === false) {
-    return 'No'
+    return content.no
   }
 
   return content.notProvided
@@ -27,7 +27,7 @@ export function formatNominalOutput(value) {
     return content.notProvided
   }
 
-  return `${value} kW`
+  return `${value} ${content.nominalOutputUnit}`
 }
 
 export function valueText(value) {
@@ -58,7 +58,7 @@ export function buildSummaryItems(appliance) {
           {
             href: 'model-name',
             text: content.actions.change,
-            visuallyHiddenText: 'model name'
+            visuallyHiddenText: content.hiddenLabels.modelName
           }
         ]
       }
@@ -71,7 +71,7 @@ export function buildSummaryItems(appliance) {
           {
             href: 'model-number',
             text: hasModelNumber ? content.actions.change : content.actions.add,
-            visuallyHiddenText: 'model number'
+            visuallyHiddenText: content.hiddenLabels.modelNumber
           }
         ]
       }
@@ -84,7 +84,7 @@ export function buildSummaryItems(appliance) {
           {
             href: 'appliance-type',
             text: content.actions.change,
-            visuallyHiddenText: 'appliance type'
+            visuallyHiddenText: content.hiddenLabels.applianceType
           }
         ]
       }
@@ -98,7 +98,7 @@ export function buildSummaryItems(appliance) {
       value: hasOtherApplianceType
         ? { text: otherApplianceTypeValue }
         : {
-            html: `<a class="govuk-link" href="/review-appliance/${encodeURIComponent(appliance.id)}/other-appliance-type">${content.actions.select}<span class="govuk-visually-hidden"> other appliance type</span></a>`
+            html: `<a class="govuk-link" href="/review-appliance/${encodeURIComponent(appliance.id)}/other-appliance-type">${content.actions.select}<span class="govuk-visually-hidden"> ${content.hiddenLabels.otherApplianceType}</span></a>`
           },
       actions: hasOtherApplianceType
         ? {
@@ -106,7 +106,7 @@ export function buildSummaryItems(appliance) {
               {
                 href: `/review-appliance/${encodeURIComponent(appliance.id)}/other-appliance-type`,
                 text: content.actions.change,
-                visuallyHiddenText: 'other appliance type'
+                visuallyHiddenText: content.hiddenLabels.otherApplianceType
               }
             ]
           }
@@ -122,7 +122,7 @@ export function buildSummaryItems(appliance) {
         {
           href: 'variant-appliance',
           text: content.actions.change,
-          visuallyHiddenText: 'if this is a variant'
+          visuallyHiddenText: content.hiddenLabels.isVariant
         }
       ]
     }
@@ -141,7 +141,7 @@ export function buildSummaryItems(appliance) {
               {
                 href: 'variant-appliance',
                 text: content.actions.change,
-                visuallyHiddenText: 'variant details'
+                visuallyHiddenText: content.hiddenLabels.variantDetails
               }
             ]
           }
@@ -158,7 +158,7 @@ export function buildSummaryItems(appliance) {
           {
             href: 'nominal-output',
             text: content.actions.change,
-            visuallyHiddenText: 'nominal thermal output'
+            visuallyHiddenText: content.hiddenLabels.nominalOutput
           }
         ]
       }
@@ -171,7 +171,7 @@ export function buildSummaryItems(appliance) {
           {
             href: 'multifuel-appliance',
             text: content.actions.change,
-            visuallyHiddenText: 'if the appliance is multifuel'
+            visuallyHiddenText: content.hiddenLabels.multifuelAppliance
           }
         ]
       }

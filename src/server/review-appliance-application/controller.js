@@ -33,13 +33,14 @@ function buildViewModel(application, applicationId) {
   return {
     pageTitle: content.heading,
     heading: content.heading,
+    content,
     applicationId,
     application,
     appliances: buildApplianceRows(application.linkedItems, applicationId),
     companyAddress: application.fullAddress,
     finishReviewLink: content.finishReviewLink(applicationId),
     breadcrumbs: [
-      { text: 'Home', href: '/manage-certification' },
+      { text: content.navigation.home, href: '/manage-certification' },
       {
         text: applianceApplicationsContent.en.heading,
         href: '/appliance-applications'
@@ -111,7 +112,7 @@ async function handleStartApplicationReviewRequest(request, h) {
     )
     return h
       .view('error/index', {
-        message: 'Sorry there is a problem with the service'
+        message: content.errors.generic
       })
       .code(statusCodes.internalServerError)
   }

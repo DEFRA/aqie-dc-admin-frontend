@@ -13,6 +13,7 @@ async function handleDashboard(_request, h) {
     return h.view('manage-certification/index', {
       pageTitle: dashboardContent.en.pageTitle,
       heading: dashboardContent.en.heading,
+      content: dashboardContent.en,
       applianceNewCount: counts.appliance.new,
       fuelNewCount: counts.fuel.new,
       applianceInProgressCount: counts.appliance.inProgress,

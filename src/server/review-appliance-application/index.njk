@@ -28,13 +28,13 @@
     {{ govukSummaryList({
       card: {
         title: {
-            text: "Applicant details"
+            text: content.applicantCardTitle
         }
       },
       rows: [
         {
           key: {
-            text: "Company name"
+            text: content.applicantLabels.companyName
           },
           value: {
             text: application.companyName
@@ -42,7 +42,7 @@
         },
         {
           key: {
-            text: "Company address"
+            text: content.applicantLabels.companyAddress
           },
           value: {
             html: addressHtml
@@ -50,7 +50,7 @@
         },
         {
           key: {
-            text: "Main contact name"
+            text: content.applicantLabels.mainContactName
           },
           value: {
             text: application.companyContact.name
@@ -58,7 +58,7 @@
         },
         {
           key: {
-            text: "Main contact email"
+            text: content.applicantLabels.mainContactEmail
           },
           value: {
             text: application.companyContact.email
@@ -66,18 +66,18 @@
         },
         {
           key: {
-            text: "Main contact alternative email"
+            text: content.applicantLabels.mainContactAlternativeEmail
           },
           value: {
-            text: application.companyContact.alternativeEmail | default('Not provided')
+            text: application.companyContact.alternativeEmail | default(content.notProvided)
           }
         },
         {
           key: {
-            text: "Main contact telephone number"
+            text: content.applicantLabels.mainContactTelephone
           },
           value: {
-            text: application.companyContact.phone | default('Not provided')
+            text: application.companyContact.phone | default(content.notProvided)
           }
         }
       ]
@@ -86,7 +86,7 @@
     <div class="govuk-summary-card">
       <div class="govuk-summary-card__title-wrapper">
         <h2 class="govuk-summary-card__title">
-          Appliances for review
+          {{ content.appliancesCardTitle }}
         </h2>
       </div>
 
@@ -108,16 +108,16 @@
         {{ govukTable({
         head: [
           {
-            text: "Appliance Name"
+            text: content.tableHeaders.applianceName
           },
           {
-            text: "Appliance ID"
+            text: content.tableHeaders.applianceId
           },
           {
-            text: "Status"
+            text: content.tableHeaders.status
           },
           {
-            text: "Actions"
+            text: content.tableHeaders.actions
           }
         ],
         rows: applianceRows
@@ -127,13 +127,13 @@
 
     <div class="govuk-button-group govuk-!-margin-top-7">
      {{ govukButton({
-        text: "Continue",
+        text: content.continueButton,
         href: finishReviewLink
       }) }}
     </div>
 
     <p> 
-      <a class="govuk-link" href="/appliance-applications">Come back to this later</a>
+      <a class="govuk-link" href="/appliance-applications">{{ content.comeBackLater }}</a>
     </p>
 
   </div>

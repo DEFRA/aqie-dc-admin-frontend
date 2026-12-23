@@ -9,10 +9,10 @@ const logger = createLogger()
 const content = fuelRecordsContent.en
 
 const statusOptions = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'live', label: 'Live' },
-  { value: 'hidden', label: 'Hidden' },
-  { value: 'rejected', label: 'Rejected' }
+  { value: 'pending', label: content.statusLabels.pending },
+  { value: 'live', label: content.statusLabels.live },
+  { value: 'hidden', label: content.statusLabels.hidden },
+  { value: 'rejected', label: content.statusLabels.rejected }
 ]
 
 function escapeHtml(value) {
@@ -69,7 +69,7 @@ function buildFuelRows(rawData, contentLabels) {
                </strong>`
       },
       {
-        html: `<a class="govuk-link" href="${escapeHtml(href)}">${escapeHtml(contentLabels.viewLabel)}<span class="govuk-visually-hidden"> detail of ${escapeHtml(brandName)}</span></a>`
+        html: `<a class="govuk-link" href="${escapeHtml(href)}">${escapeHtml(contentLabels.viewLabel)}<span class="govuk-visually-hidden"> ${escapeHtml(contentLabels.detailFor(brandName))}</span></a>`
       }
     ]
   })
@@ -144,7 +144,7 @@ async function handleFuelRecordsRequest(request, h) {
 
       breadcrumbs: [
         {
-          text: 'Home',
+          text: content.navigation.home,
           href: '/manage-certification'
         },
         {
