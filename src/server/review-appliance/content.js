@@ -7,6 +7,9 @@ export const applianceReviewContent = {
     rejectButton: 'Reject appliance',
     saveForLater: 'Save and come back later',
     applicationsHeading: 'Appliance applications',
+    homeText: 'Home',
+    reviewApplicationText: (applicationId) =>
+      `Review appliance application ${applicationId}`,
 
     documentationTasks: [
       {

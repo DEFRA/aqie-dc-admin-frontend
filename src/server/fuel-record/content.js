@@ -100,6 +100,7 @@ export const fuelRecordContent = {
     changeText: 'Change',
     changeHiddenText: (country) => ` certification status for ${country}`,
     viewPublicListingText: 'View public listing',
+    opensInNewTabText: 'opens in new tab',
     hideFromPublicText: 'Hide fuel from public list',
     makePublicText: 'Make fuel live on public list',
 

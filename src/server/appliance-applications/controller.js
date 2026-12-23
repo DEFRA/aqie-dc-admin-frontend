@@ -25,7 +25,7 @@ async function handleApplianceApplicationsRequest(_request, h) {
       inProgressApplications: toReviewRows(applications.inProgress),
       breadcrumbs: [
         {
-          text: 'Home',
+          text: applianceApplicationsContent.en.navigation.home,
           href: '/manage-certification'
         },
         {

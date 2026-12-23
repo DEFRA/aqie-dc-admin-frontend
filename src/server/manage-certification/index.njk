@@ -13,39 +13,39 @@
       <h1 class="govuk-heading-xl">{{ heading }}</h1>
       <div class="govuk-body" data-testid="app-page-body">
 
-        <h2 class="govuk-heading-l">Manage appliances</h2>
+        <h2 class="govuk-heading-l">{{ content.sections.appliances }}</h2>
 
         <div class="govuk-grid-row">
           <div class="govuk-grid-column-one-third">
             <p class="govuk-!-font-size-36 govuk-!-font-weight-bold">{{ applianceNewCount }}</p>
-            <a href="/appliance-applications" class="govuk-link">New applications</a>
+            <a href="/appliance-applications" class="govuk-link">{{ content.links.applianceNewApplications }}</a>
           </div>
           <div class="govuk-grid-column-one-third">
             <p class="govuk-!-font-size-36 govuk-!-font-weight-bold">{{ applianceInProgressCount }}</p>
-            <a href="/appliance-applications" class="govuk-link">In progress applications</a>
+            <a href="/appliance-applications" class="govuk-link">{{ content.links.applianceInProgressApplications }}</a>
           </div>
           <div class="govuk-grid-column-one-third">
             <p class="govuk-!-font-size-36 govuk-!-font-weight-bold">{{ applianceTotalRecordCount }}</p>
-            <a href="/appliance-records" class="govuk-link">Appliance records</a>
+            <a href="/appliance-records" class="govuk-link">{{ content.links.applianceRecords }}</a>
           </div>
       </div>
 
         <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
 
-        <h2 class="govuk-heading-l">Manage fuels</h2>
+        <h2 class="govuk-heading-l">{{ content.sections.fuels }}</h2>
 
         <div class="govuk-grid-row">
           <div class="govuk-grid-column-one-third">
             <p class="govuk-!-font-size-36 govuk-!-font-weight-bold">{{ fuelNewCount }}</p>
-            <a href="/fuel-applications" class="govuk-link">New applications</a>
+            <a href="/fuel-applications" class="govuk-link">{{ content.links.fuelNewApplications }}</a>
           </div>
           <div class="govuk-grid-column-one-third">
             <p class="govuk-!-font-size-36 govuk-!-font-weight-bold">{{ fuelInProgressCount }}</p>
-            <a href="/fuel-applications" class="govuk-link">In progress applications</a>
+            <a href="/fuel-applications" class="govuk-link">{{ content.links.fuelInProgressApplications }}</a>
           </div>
           <div class="govuk-grid-column-one-third">
             <p class="govuk-!-font-size-36 govuk-!-font-weight-bold">{{ fuelTotalRecordCount }}</p>
-            <a href="/fuel-records" class="govuk-link">Fuel records</a>
+            <a href="/fuel-records" class="govuk-link">{{ content.links.fuelRecords }}</a>
           </div>
       </div>
 

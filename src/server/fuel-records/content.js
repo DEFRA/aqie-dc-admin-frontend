@@ -9,6 +9,10 @@ export const fuelRecordsContent = {
     ofLabel: 'of',
     recordsLabel: 'records',
     viewLabel: 'View',
+    detailFor: (name) => `detail of ${name}`,
+    navigation: {
+      home: 'Home'
+    },
     tableHeaders: {
       fuelId: 'Fuel ID',
       brandName: 'Brand name',

@@ -31,10 +31,12 @@ export function buildApplianceBreadcrumbs(
   { linkAppliance = false } = {}
 ) {
   return [
-    { text: 'Home', href: '/manage-certification' },
+    { text: content.homeText, href: '/manage-certification' },
     { text: content.applicationsHeading, href: '/appliance-applications' },
     {
-      text: `Review appliance application ${formatApplicationId(appliance.applicationId)}`,
+      text: content.reviewApplicationText(
+        formatApplicationId(appliance.applicationId)
+      ),
       href: applicationPath(appliance.applicationId)
     },
     {

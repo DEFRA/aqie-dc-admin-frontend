@@ -16,6 +16,9 @@ export const applianceApplicationsContent = {
       startReview: 'Start review',
       continueReview: 'Continue review'
     },
+    navigation: {
+      home: 'Home'
+    },
     emptyState: {
       notStarted: 'There are no new applications.',
       inProgress: 'There are no in progress applications.'

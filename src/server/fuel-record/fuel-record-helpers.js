@@ -199,6 +199,7 @@ export const buildFuelRecordViewModel = (data) => {
     fuel,
     statusDisplay: content.fuelStatus[fuel.status],
     publicListingTitle: content.publicListingTitle,
+    opensInNewTabText: content.opensInNewTabText,
     certificationStatusTitle: content.certificationStatusTitle,
     detailsTitle: content.detailsTitle,
     tableHeaders: content.tableHeaders,

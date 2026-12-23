@@ -163,7 +163,7 @@ export const postTestReports = async (request, h) => {
   const action = payload.action
 
   if (!Object.values(ACTIONS).includes(action)) {
-    throw Boom.badRequest('Select an action')
+    throw Boom.badRequest(content.selectActionError)
   }
 
   /*

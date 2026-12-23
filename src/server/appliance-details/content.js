@@ -18,6 +18,19 @@ export const checkApplianceDetailsContent = {
       add: 'Add',
       select: 'Select'
     },
+    hiddenLabels: {
+      modelName: 'model name',
+      modelNumber: 'model number',
+      applianceType: 'appliance type',
+      otherApplianceType: 'other appliance type',
+      isVariant: 'if this is a variant',
+      variantDetails: 'variant details',
+      nominalOutput: 'nominal thermal output',
+      multifuelAppliance: 'if the appliance is multifuel'
+    },
+    yes: 'Yes',
+    no: 'No',
+    nominalOutputUnit: 'kW',
     notProvided: 'Not provided',
     errors: {
       generic: 'Sorry, there is a problem with the service'

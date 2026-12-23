@@ -83,7 +83,7 @@ export const postTestResults = async (request, h) => {
   const result = payload.result === true
 
   if (payload.result === undefined) {
-    throw Boom.badRequest('Select an action')
+    throw Boom.badRequest(testResultsContent.en.selectActionError)
   }
 
   const validation = result
